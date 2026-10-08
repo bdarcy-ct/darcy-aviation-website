@@ -12,6 +12,7 @@ import adminRoutes from './routes/admin';
 import publicRoutes from './routes/public';
 import wbRoutes from './routes/wb';
 import gameRoutes from './routes/game';
+import { copilotRouter, mcpRouter } from './routes/copilot';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -27,7 +28,8 @@ app.use((_req, res, next) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  // microphone=(self): Darcy Copilot's voice mode needs the mic on this origin only.
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
   res.setHeader('X-DNS-Prefetch-Control', 'on');
   next();
 });
@@ -81,6 +83,10 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/wb', wbRoutes);
 app.use('/api/game', gameRoutes);
+app.use('/api/copilot', copilotRouter);
+
+// Darcy Copilot MCP server (Model Context Protocol, Streamable HTTP)
+app.use('/mcp', mcpRouter);
 
 // API 404 catch-all — MUST come before SPA fallback
 app.all('/api/*', (_req, res) => {
