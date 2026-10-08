@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WeatherBackground from './components/WeatherBackground';
 import BackToTop from './components/BackToTop';
+import CopilotLauncher from './components/copilot/CopilotLauncher';
 import ErrorBoundary from './components/ErrorBoundary';
 import { WeatherProvider } from './contexts/WeatherContext';
 import { AdminProvider } from './contexts/AdminContext';
@@ -29,6 +30,7 @@ const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 const WeightBalance = lazy(() => import('./pages/WeightBalance'));
 const DGame = lazy(() => import('./pages/DGame'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const CopilotPage = lazy(() => import('./pages/Copilot'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -92,11 +94,13 @@ export default function App() {
                   <Route path="/about" element={<About />} />
                   <Route path="/faq" element={<FAQ />} />
                   <Route path="/contact" element={<Contact />} />
+                  <Route path="/copilot" element={<CopilotPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </main>
               <Footer />
               <BackToTop />
+              <CopilotLauncher />
             </div>
           } />
         </Routes>
