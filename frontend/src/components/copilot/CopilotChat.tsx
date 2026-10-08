@@ -4,7 +4,7 @@ import { askCopilot } from './api';
 import { AgentState, ChatMessage } from './types';
 import RichText from './RichText';
 import CardView from './CardView';
-import { ListenHandle, canListen, canSpeak, listen, speak, stopSpeaking } from './voice';
+import { CaptureHandle, VoiceError, canListen, canRecord, canSpeak, capture, reportVoice, speak, stopSpeaking, voiceMessage } from './voice';
 import { useWeather } from '../../contexts/WeatherContext';
 
 const STORE = 'darcy-copilot-v1';
@@ -148,7 +148,9 @@ export default function CopilotChat({ variant = 'panel', onClose, onNavigate, in
     }
   });
   const voiceOn = useRef(false);
-  const listenHandle = useRef<ListenHandle | null>(null);
+  const listenHandle = useRef<CaptureHandle | null>(null);
+  const [stt, setStt] = useState(false);
+  const [voicePhase, setVoicePhase] = useState<'' | 'listening' | 'transcribing'>('');
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
   const stateRef = useRef(agentState);
@@ -158,8 +160,15 @@ export default function CopilotChat({ variant = 'panel', onClose, onNavigate, in
   const scroller = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { weather } = useWeather();
-  const micOk = canListen();
   const ttsOk = canSpeak();
+  const micOk = canListen() || (stt && canRecord());
+
+  useEffect(() => {
+    fetch('/api/copilot/info')
+      .then((r) => r.json())
+      .then((d) => setStt(!!(d && d.stt)))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     try {
@@ -235,14 +244,13 @@ export default function CopilotChat({ variant = 'panel', onClose, onNavigate, in
     setInterim('');
   }, []);
 
-  const micProblem = (err: unknown) =>
-    (err as Error).message === 'mic-blocked'
-      ? 'Microphone access is blocked — allow it in your browser’s site settings to talk to Darcy.'
-      : 'Voice input stopped — tap the mic to try again.';
+  const micProblem = (err: unknown) => voiceMessage(err);
+  const noSpeech = 'I didn’t hear anything — tap the mic and start talking right away.';
 
   const startVoice = useCallback(async () => {
-    if (!canListen()) {
-      setMicNote('Voice chat works in Chrome, Edge and Safari.');
+    if (!canListen() && !(stt && canRecord())) {
+      reportVoice('unsupported', 'voice chat');
+      setMicNote(voiceMessage(new VoiceError('unsupported')));
       return;
     }
     stopSpeaking();
@@ -254,7 +262,7 @@ export default function CopilotChat({ variant = 'panel', onClose, onNavigate, in
       setInterim('');
       let heard = '';
       try {
-        const h = listen(setInterim);
+        const h = capture({ stt, onInterim: setInterim, onPhase: (p) => setVoice(p === 'transcribing' ? 'thinking' : 'listening') });
         listenHandle.current = h;
         heard = await h.promise;
       } catch (err) {
@@ -267,6 +275,7 @@ export default function CopilotChat({ variant = 'panel', onClose, onNavigate, in
         misses += 1;
         if (misses >= 2) {
           stopVoice();
+          setMicNote(noSpeech);
           return;
         }
         continue;
@@ -285,31 +294,36 @@ export default function CopilotChat({ variant = 'panel', onClose, onNavigate, in
         await speak(reply.speech || reply.text);
       }
     }
-  }, [send, stopVoice]);
+  }, [send, stopVoice, stt]);
 
   const listenOnce = useCallback(async () => {
     if (listeningOnce) {
       listenHandle.current?.stop();
       return;
     }
-    if (!canListen()) {
-      setMicNote('Voice input works in Chrome, Edge and Safari.');
+    if (!canListen() && !(stt && canRecord())) {
+      reportVoice('unsupported', 'mic button');
+      setMicNote(voiceMessage(new VoiceError('unsupported')));
       return;
     }
     stopSpeaking();
     setMicNote('');
     setListeningOnce(true);
+    setVoicePhase('listening');
     try {
-      const h = listen((t) => setInput(t));
+      const h = capture({ stt, onInterim: (t) => setInput(t), onPhase: setVoicePhase });
       listenHandle.current = h;
       const heard = await h.promise;
       setListeningOnce(false);
+      setVoicePhase('');
       if (heard) await send(heard, true);
+      else setMicNote(noSpeech);
     } catch (err) {
       setListeningOnce(false);
+      setVoicePhase('');
       setMicNote(micProblem(err));
     }
-  }, [listeningOnce, send]);
+  }, [listeningOnce, send, stt]);
 
   const reset = () => {
     stopVoice();
@@ -425,6 +439,12 @@ export default function CopilotChat({ variant = 'panel', onClose, onNavigate, in
             </button>
           ))}
         </div>
+      )}
+      {voicePhase && (
+        <p className="flex items-center gap-2 px-4 pb-1 text-xs text-slate-300" role="status">
+          <span className={'h-2 w-2 rounded-full ' + (voicePhase === 'listening' ? 'bg-red-400 motion-safe:animate-pulse' : 'bg-gold motion-safe:animate-pulse')} />
+          {voicePhase === 'listening' ? 'Listening — speak now (tap the mic again to stop)' : 'Transcribing…'}
+        </p>
       )}
       {micNote && <p className="px-4 pb-1 text-xs text-amber-300">{micNote}</p>}
 

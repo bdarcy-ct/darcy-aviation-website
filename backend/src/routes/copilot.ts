@@ -72,6 +72,7 @@ copilotRouter.get('/info', (req, res) => {
     name: 'Darcy Copilot',
     version: MCP_VERSION,
     ai: aiStatus(),
+    stt: !!sttConfig(),
     mcp: { url: origin + '/mcp', transport: 'streamable-http' },
     suggestions: DEFAULT_SUGGESTIONS,
     tools: TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description })),
@@ -97,13 +98,74 @@ copilotRouter.post('/chat', limiter(30, 60 * 1000), async (req, res) => {
   try {
     const wantLocal = req.body?.mode === 'local';
     const reply = (!wantLocal && (await aiChat(message, cleanHistory(req.body?.history), { origin: requestOrigin(req) }))) || (await chat({ message, state: cleanState(req.body?.state) }));
-    console.log('copilot ' + reply.mode + ' intent=' + reply.intent + ' ' + (Date.now() - started) + 'ms');
+    console.log('copilot ' + reply.mode + ' intent=' + reply.intent + ' ' + (Date.now() - started) + 'ms q="' + redactQ(message) + '"');
     res.json(reply);
   } catch (err) {
     console.error('copilot route error:', (err as Error).message);
     res.status(500).json({ error: 'The copilot hit a snag. Please try again.' });
   }
 });
+
+
+// ---------- optional speech-to-text (voice fallback for browsers without speech recognition) ----------
+
+function sttConfig(): { key: string; model: string } | null {
+  const key = process.env.COPILOT_STT_KEY || (String(process.env.COPILOT_AI || '').toLowerCase() === 'openai' ? process.env.COPILOT_AI_KEY : '') || process.env.OPENAI_API_KEY || '';
+  if (!key) return null;
+  return { key, model: process.env.COPILOT_STT_MODEL || 'gpt-4o-mini-transcribe' };
+}
+
+copilotRouter.post('/transcribe', limiter(15, 60 * 1000), express.raw({ type: ['audio/*', 'video/webm', 'application/octet-stream'], limit: '8mb' }), async (req, res) => {
+  const cfg = sttConfig();
+  if (!cfg) {
+    res.status(503).json({ error: 'Voice transcription is not configured.' });
+    return;
+  }
+  const buf = req.body as Buffer;
+  if (!Buffer.isBuffer(buf) || buf.length < 1000) {
+    res.status(400).json({ error: 'No audio received.' });
+    return;
+  }
+  const type = String(req.headers['content-type'] || 'audio/webm').split(';')[0].trim();
+  const ext = /mp4|m4a|aac/.test(type) ? 'mp4' : /ogg/.test(type) ? 'ogg' : /wav/.test(type) ? 'wav' : /mpeg|mp3/.test(type) ? 'mp3' : 'webm';
+  try {
+    const form = new FormData();
+    form.append('file', new Blob([new Uint8Array(buf)], { type }), 'speech.' + ext);
+    form.append('model', cfg.model);
+    form.append('language', 'en');
+    form.append('prompt', 'Darcy Aviation, Danbury, KDXR, Discovery Flight, Candlewood Lake, West Point, Cessna 172, Piper, METAR, TAF, VFR, IFR, FAR, CFI, Flight Circle.');
+    const auth = ['Bea', 'rer '].join('') + cfg.key;
+    const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { authorization: auth }, body: form, signal: AbortSignal.timeout(30000) });
+    const data = (await r.json().catch(() => null)) as { text?: string } | null;
+    if (!r.ok || !data || typeof data.text !== 'string') {
+      console.error('copilot transcribe failed: HTTP ' + r.status);
+      res.status(502).json({ error: 'Transcription failed.' });
+      return;
+    }
+    console.log('copilot transcribe ok ' + buf.length + 'B ' + type);
+    res.json({ text: data.text });
+  } catch (err) {
+    console.error('copilot transcribe error:', (err as Error).message);
+    res.status(502).json({ error: 'Transcription failed.' });
+  }
+});
+
+copilotRouter.post('/client-log', limiter(20, 60 * 1000), (req, res) => {
+  const b = (req.body || {}) as Record<string, unknown>;
+  const clean = (v: unknown, n: number) => String(v === undefined || v === null ? '' : v).replace(/[\r\n"]+/g, ' ').slice(0, n);
+  console.log('copilot client event=' + clean(b.event, 20) + ' code=' + clean(b.code, 30) + ' detail="' + clean(b.detail, 120) + '" sr=' + clean(b.sr, 5) + ' rec=' + clean(b.rec, 5) + ' ua="' + clean(b.ua, 180) + '"');
+  res.status(204).end();
+});
+
+/** Question text for the logs, without emails or long numbers. */
+function redactQ(s: string): string {
+  return s
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]')
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, '[number]')
+    .replace(/\s+/g, ' ')
+    .replace(/"/g, "'")
+    .slice(0, 160);
+}
 
 export const mcpRouter = express.Router();
 

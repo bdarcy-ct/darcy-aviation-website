@@ -34,12 +34,13 @@ import {
   stationsInText,
   tafCard,
   tafPeriodText,
+  windText,
 } from './weather';
 import { FarHit, farQuickById, farQuickBySection, getFarSection, matchFarQuick, searchFar, sectionRefInText, sectionUrl } from './ecfr';
 import { FarQuickRef } from './farQuick';
 import { FUN_FACTS, JOKES, Topic, matchTopics, toPhonetic, topicById } from './knowledge';
 import { SearchHit, search } from './search';
-import { pick, toSpeech, truncate } from './util';
+import { parseJson, pick, toSpeech, truncate } from './util';
 
 export interface ChatInput {
   message: string;
@@ -73,13 +74,13 @@ const RX = {
   whoAreYou: /^\s*(who|what) (are|r) (you|u)\b|\byour name\b|\bare you (a |an )?(bot|robot|ai|human|real|person|machine)\b|\bwho (made|built|created) you\b|\bwhat are you\b/,
   help: /^\s*(help|help me|what can you do|what do you do|what can i ask( you)?|how does this work|what are your (features|capabilities)|menu|options)\s*[?!.]*\s*$/,
   joke: /\b(joke|jokes|make me laugh|something funny|funny one)\b/,
-  fact: /\b(fun fact|fun facts|random fact|interesting fact|trivia|surprise me|tell me something (cool|interesting))\b/,
+  fact: /\b(fun fact|fun facts|random fact|interesting fact|trivia|tell me something (cool|interesting))\b|^\s*surprise me\s*[!.?]*\s*$/,
   compliment: /^\s*(you'?re (awesome|great|cool|amazing|the best|smart|funny)|good bot|nice( job| work| one)?|love (it|this|you)|awesome|cool|great|perfect|sweet|wow)\s*[!.]*\s*$/,
   affirm: /^\s*(yes|yeah|yea|yep|yup|sure|ok|okay|please|yes please|do it|let'?s do it|let'?s go|absolutely|definitely|sounds good|go ahead|book it|send it|why not|of course|i do|i would)\b/,
   negate: /^\s*(no|nope|nah|not now|maybe later|no thanks|not yet|never ?mind)\b/,
   price: /\b(price|prices|pricing|cost|costs|costing|how much|expensive|cheap|afford|affordable|fee|fees|rates?|dollars?)\b|\$/,
   book: /\b(book|booking|schedule|reserve|reservation|sign (me )?up|signup|buy|purchase|checkout|enroll|register|get started|start training|start flying|start lessons|how do i start|where do i start|book (my|a) first lesson)\b/,
-  gift: /\bgifts?\b|\bgifting\b|\bvouchers?\b|\bgift ?cards?\b|\bgift certificates?\b|\bpresent for\b/,
+  gift: /\bgifts?\b|\bgifting\b|\bvouchers?\b|\bgift ?cards?\b|\bgift certificates?\b|\bpresent for\b|\bsurprise (me|him|her|them|my|for)\b/,
   wx: /\b(weather|wx|metars?|tafs?|forecast|winds?|windy|gusts?|gusty|ceilings?|visibility|flight category|density altitude|pressure altitude|crosswinds?|cross winds?|headwinds?|active runway|runway in use|altimeter setting|temperature|raining|rain|snowing|snow|foggy|fog|cloudy|clouds|overcast|storms?|thunderstorms?|flyable|vfr|ifr|mvfr|lifr)\b|\b(can|could|should) (i|we|you) (go )?fly(ing)? (today|now|tomorrow|tonight|later|this (morning|afternoon|evening|weekend)|on (saturday|sunday|the weekend))\b|\bgood day (to|for) fly(ing)?\b|\bgo(ing)? flying (today|tomorrow|tonight|this (morning|afternoon|evening|weekend))\b|\bfly today\b|\bflying weather\b/,
   liveWx: /\b(today|now|right now|currently|current|this (morning|afternoon|evening)|tonight|tomorrow|outside|at the moment|later|this weekend|live)\b/,
   airport: /\b(airport info|airport information|airport details|runways?|frequenc(y|ies)|atis|tower freq\w*|ctaf|unicom|field elevation|airport elevation|how long is the runway)\b/,
@@ -90,15 +91,15 @@ const RX = {
   train: /\b(train|training|lessons?|learn(ing)? to fly|learn how to fly|become a pilot|becoming a pilot|be a pilot|flight school|pilot'?s? licen[cs]e|get (my|a|your) licen[cs]e|ground school|private pilot|instrument rating|commercial pilot|multi[- ]?engine|programs?|courses?|ratings?|student pilot)\b/,
   exp: /\b(tours?|scenic|sightseeing|experiences?|date night|joy ?rides?|anniversary|birthday|proposal|propose|ride along|ride in a plane|fly over|go up in a plane|candlewood|west ?point|hudson|nyc|new york|manhattan|skyline|city lights|night tour|statue of liberty)\b/,
   team: /\b(instructors?|cfis?|cfiis?|teachers?|staff|team|who (will|would|can|is going to) teach|chief pilot|meet the|owner|founder|who runs)\b/,
-  mx: /\b(maintenance|mechanics?|a ?& ?p|a and p|annual inspections?|annuals|100[- ]?hour|oil changes?|overhauls?|avionics|pre-?buy|prebuy|repairs?|squawks?)\b/,
+  mx: /\b(work on|service|maintain|fix|inspect) (my|our|a|an) (plane|airplane|aircraft|bonanza|cessna|piper|mooney|cirrus|beech\w*|[a-z]+ ?\d{2,3})\b|\b(maintenance|mechanics?|a ?& ?p|a and p|annual inspections?|annuals|100[- ]?hour|oil changes?|overhauls?|avionics|pre-?buy|prebuy|repairs?|squawks?)\b/,
   contact: /\b(hours|open|opening|closed?|closing|phone|phone number|email|e-mail|address|where (are|is) (you|darcy|the school|it)|located|location|directions|how do i get there|parking|contact|reach you|get in touch|call you)\b/,
   about: /\b(about (you guys|darcy|the school|the company|your school|your company)|history|founded|founder|who owns|your story|reviews?|ratings?|testimonials?|how many students|why (choose|pick) darcy|why darcy|safety record|is darcy (good|legit))\b/,
   sop: /\b(sop|standard operating|polic(y|ies)|no[- ]?show|cancel(lation|ling|ing)?|reschedul(e|ing)|flight ?circle|dispatch(er|ing)?|keys?|renters?|checkout flight|stage check|dress code)\b/,
   site: /\b(weight (and|&) balance|w ?& ?b|w and b|wb calculator|jeopardy|the game|quiz game|trivia game|website|web site|faq page)\b/,
-  explain: /\b(what is|what'?s a|what'?s an|what are|what does|explain|how does|how do (planes|airplanes|i read|you read)|teach me|meaning of|define|tell me about)\b/,
+  explain: /\b(what is|what'?s|what are|what does|explain|how does|how do (planes|airplanes|pilots|i read|you read)|teach me|meaning of|mean|define|tell me about)\b/,
   phonetic: /\b(spell|phonetic(ally)?|how do (i|you) say)\b/,
   more: /^\s*(more|tell me more|more (info|details|information)|go on|details|what else|keep going|full text|show (me )?(the )?(full|official|whole|complete) (text|regulation|rule|reg|section)|(the )?official text|read (me )?the (rule|reg|regulation))\b/,
-  age: /\b(how old|minimum age|age (limit|requirement)|too old|too young|age to (fly|start|solo)|years old|y\/?o)\b|\bi'?m \d{1,2}\b|\bi am \d{1,2}\b|\b(son|daughter|kid|child|grandson|granddaughter) is \d{1,2}\b|\bat (age )?\d{2}\b/,
+  age: /\b(how old|minimum age|age (limit|requirement)|too old|too young|age to (fly|start|solo)|years? old|year-old|y\/?o)\b|\bi'?m \d{1,2}\b|\bi am \d{1,2}\b|\b(son|daughter|kid|child|grandson|granddaughter) is \d{1,2}\b|\bat (age )?\d{2}\b/,
 };
 
 const words = (t: string): number => t.trim().split(/\s+/).filter(Boolean).length;
@@ -801,10 +802,12 @@ function experienceDetail(ctx: Ctx, e: Experience, full = false): Out {
   const policy = POLICY_Q.test(ctx.t)
     ? 'Good question for the team — call **' + ctx.snap.school.phone + '** or email ' + ctx.snap.school.email + ' and they’ll sort it out. Here’s the flight:\n\n'
     : '';
+  const dur = e.highlights.find((h) => /minute|hour/i.test(h));
+  const durLine = dur && /\b(how long|duration|how many minutes|how much time|length)\b/.test(ctx.t) ? 'The **' + e.title + '** is about ' + dur.replace(/^~\s*/, '') + ' of flying. ' : '';
   return {
     intent: 'experience',
     reply:
-      policy + '**' + e.title + '** — ' + e.price + '. ' + (full ? e.description : truncate(e.description, 260)) + '\n' + e.highlights.map((h) => '- ' + h).join('\n') + '\nWant me to pull up the booking link?',
+      policy + durLine + '**' + e.title + '** — ' + e.price + '. ' + (full ? e.description : truncate(e.description, 260)) + '\n' + e.highlights.map((h) => '- ' + h).join('\n') + '\nWant me to pull up the booking link?',
     cards: [experienceCard(e, ctx.snap)],
     speech: e.title + ', ' + e.price + '. ' + firstSentence(e.description) + ' Want the booking link?',
     suggestions: ['Book it', 'Buy it as a gift', 'Weather at Danbury', 'Other experiences'],
@@ -840,7 +843,12 @@ function ageHandler(ctx: Ctx): Out {
   const age = m ? Number(m[1]) : null;
   const disc = expBySlug(snap, 'discovery-flight');
   let reply: string;
-  if (age !== null && age >= 8 && age < 16) {
+  const rideQ = /\b(tours?|ride|rides|discovery|fly the plane|passengers?|come along|go up|sit in|experience)\b/.test(t);
+  if (rideQ && (age === null || age < 16)) {
+    reply =
+      'Kids are welcome! On a **Discovery Flight** a young flyer can take the controls with the instructor right beside them, and the scenic tours are rides with a Darcy pilot, so no license is needed. For little ones, ' +
+      'call ' + snap.school.phone + ' first to check seating (and car seats) for your group.';
+  } else if (age !== null && age >= 8 && age < 16) {
     reply =
       'At ' + age + ', you can start flight lessons now — there’s no minimum age to train, and the time you log counts toward your certificate. You can **solo at 16** and earn your **private pilot certificate at 17** (14 CFR 61.83 and 61.103).';
   } else if (age === 16) {
@@ -1077,7 +1085,8 @@ function aboutHandler(ctx: Ctx): Out {
 }
 
 function sopHandler(ctx: Ctx, chunk?: SopChunk): Out {
-  const chunks = chunk ? [chunk] : sopChunks(ctx, ctx.raw, 2);
+  const bare = !chunk && !ctx.t.replace(/\b(sop|sops|standard|operating|procedures?|the|your|darcy'?s?|show|me|read|open|see)\b/g, ' ').replace(/[^a-z]/g, '').trim();
+  const chunks = chunk ? [chunk] : bare ? [] : sopChunks(ctx, ctx.raw, 2);
   if (!chunks.length) {
     return {
       intent: 'sop',
@@ -1137,8 +1146,10 @@ function phoneticHandler(ctx: Ctx): Out | null {
   const tail = /\bN[0-9][0-9A-Z]{0,4}\b/i.exec(ctx.raw);
   let target = tail ? tail[0] : '';
   if (!target) {
-    const m = /\b(?:spell|say)\s+(?:the\s+word\s+)?["“]?([A-Za-z0-9-]{1,12})["”]?/i.exec(ctx.raw);
-    target = m ? m[1] : '';
+    const after = /\b(?:spell|say)\b(.*)$/i.exec(ctx.raw);
+    const skip = /^(my|name|is|the|word|out|please|for|me|it|this|that|a|an|in|phonetic|phonetically|alphabet|how|to|using|with)$/i;
+    const cand = after ? after[1].split(/[^A-Za-z0-9-]+/).filter((w) => w && !skip.test(w) && w.length <= 12) : [];
+    target = cand.length ? cand[cand.length - 1] : '';
   }
   if (!target || /^(it|that|this|my|me|out|in|a|an|the)$/i.test(target)) return null;
   const spoken = toPhonetic(target.replace(/-/g, ''));
@@ -1278,6 +1289,368 @@ async function followUp(ctx: Ctx): Promise<Out | null> {
   return null;
 }
 
+// ---------- curated visitor answers ----------
+
+/** Questions *about* flying in weather (policy, limits), not "what's the weather now". */
+const POLICY_WX = /\b(can|do|does|will|would|could) (you|we|i|darcy|they|students?|you guys) (still )?(go )?fly(ing)? (in|when|if|with|through|during)\b|\bwhat (happens|if)\b|\blimits?\b|\bminimums?\b|\bpolicy\b/;
+const DEFINE_WX = /^\s*what('s| is| are| does)( a| an| the)? (vfr|ifr|mvfr|lifr|metars?|tafs?|speci|ceilings?|density altitude|pressure altitude|flight categor(y|ies)|crosswinds?)( mean)?\s*[?.!]*\s*$/;
+
+function excerptFrom(text: string, re: RegExp, max: number): string {
+  const i = text.search(re);
+  return truncate(i > 0 ? text.slice(i) : text, max);
+}
+
+const FAMILY_TYPICAL: Record<string, string> = {
+  '172': 'A Cessna 172N typically has a max takeoff weight of about **2,300 lb**, a service ceiling around **14,000 ft**, and roughly **40 gallons** of usable fuel with standard tanks — about 4 hours of flying plus reserve.',
+  '152': 'A Cessna 152 typically has a max takeoff weight of about **1,670 lb**, a service ceiling around **14,700 ft**, and about **24.5 gallons** of usable fuel with standard tanks.',
+};
+
+async function curatedHandler(ctx: Ctx): Promise<Out | null> {
+  const { t, raw, snap } = ctx;
+  const s = snap.school;
+  const call = 'call **' + s.phone + '** or email ' + s.email;
+  const bookingVerb = /\b(book|buy|purchase|reserve|sign me up|checkout)\b/.test(t);
+  const exp = findExperience(snap, raw);
+  const ride = !!exp || /\b(tours?|discovery|scenic|ride|experience|joy ?ride)\b/.test(t);
+  const planes = snap.fleet.filter((a) => !a.simulator);
+  const sopBy = (re: RegExp) => snap.sop.find((c) => re.test(c.heading));
+  const sopWith = (re: RegExp) => snap.sop.find((c) => re.test(c.text));
+  const out = (intent: string, reply: string, extra: Partial<Out> = {}): Out => ({ intent, reply, ...extra });
+  const contactOnly = { cards: [contactCard(snap)] };
+
+  // --- wind limits ---
+  if (/\btoo windy\b|\b(cross ?winds?|winds?|gusts?) limits?\b|\bmax(imum)? (cross ?)?winds?\b|\bhow (windy|much wind) is too\b/.test(t)) {
+    const c = sopWith(/wind limits/i);
+    let live = '';
+    try {
+      const [m] = await getMetars(['KDXR']);
+      if (m) live = '\n\nRight now Danbury is reporting wind ' + windText(m) + '.';
+    } catch {
+      /* live wind is a bonus */
+    }
+    return out(
+      'wind-limits',
+      'Darcy’s SOP sets wind limits for dual, solo and renter flights, and your instructor or dispatcher makes the final call on the day.' +
+        (c ? '\n\n**From the SOP:**\n' + excerptFrom(c.text, /wind limits/i, 600) : '') +
+        live,
+      { cards: c ? [sopCard(c)] : [], suggestions: ['Crosswind at Danbury', 'Weather at Danbury', 'Solo weather minimums'], state: { lastKind: 'sop' } },
+    );
+  }
+
+  // --- what if the weather is bad ---
+  if (/\b(what (happens|if)|what do (i|we) do if)\b.{0,50}\b(weather|rains?|raining|storms?|windy|winds?|cloudy|clouds|snows?|snowing|fog|foggy)\b|\b(bad|poor|marginal) weather\b|\bweather (is|turns|gets|looks) (bad|poor|crappy|lousy|bad)\b|\bweather (cancel\w*|delay\w*|reschedul\w*)\b|\bcancel\w* (for|because of|due to) (the )?weather\b/.test(t)) {
+    const c = sopBy(/weather minimums/i);
+    return out(
+      'weather-policy',
+      'Safety comes first: if the weather isn’t good enough on the day, your instructor or Darcy’s dispatcher will call it and you’ll pick a new time — ' + call + ' to reschedule.' +
+        (ride ? ' Scenic flights need good visibility to be worth it, so the team will help you find a clearer day.' : '') +
+        (c ? '\n\nDarcy’s weather minimums are in the SOP: [' + c.heading + '](' + c.link + ').' : ''),
+      { cards: [contactCard(snap)], suggestions: ['Weather at Danbury', 'Forecast for Danbury', 'Book a Discovery Flight'], state: { lastKind: 'weather-policy' } },
+    );
+  }
+
+  // --- flying in clouds / rain / winter ---
+  const flyIn = /\b(can|do|does|will|would|could) (you|we|i|darcy|they|students?|you guys) (still )?(go )?fly(ing)? (in|when|if|with|through|during)\b/.test(t) || /\bfly(ing)? in (the )?(rain|clouds?|wind|snow|winter|cold|fog)\b/.test(t);
+  if (/\b(learn|learning|train|training|fly|flying)\b.{0,25}\b(in|through|into) (the )?clouds\b/.test(t) && !/\bcan (we|you) (still )?fly\b/.test(t)) {
+    const p = progBySlug(snap, 'instrument');
+    return out(
+      'clouds',
+      'Flying *in* the clouds takes an **instrument rating** — you learn to fly by instruments alone and follow IFR procedures. Darcy offers it' + (p && p.duration ? ' (typically ' + p.duration + ')' : '') + ', using IFR-equipped airplanes and the Redbird simulator. You need a private pilot certificate first.',
+      { cards: p ? [programCard(p, snap)] : [], suggestions: ['Instrument rating requirements', 'How much is the instrument rating?', 'What is IFR?'], state: { lastKind: 'program', lastId: 'instrument' } },
+    );
+  }
+  if (flyIn && /\b(rain|raining|rainy|clouds?|cloudy|wind|windy|snow|snowy|winter|cold|fog|foggy|weather|overcast|storm)\b/.test(t)) {
+    if (/\b(winter|snow|snowy|cold)\b/.test(t)) {
+      const c = sopBy(/winter/i);
+      return out(
+        'winter',
+        'Yes — Darcy flies year-round, and winter often brings the smoothest, clearest air. Flights still have to meet the weather minimums, and there’s no flying in icing conditions.' +
+          (c ? '\n\n**From the SOP — ' + c.heading + ':**\n' + truncate(c.text, 420) : ''),
+        { cards: c ? [sopCard(c)] : [], suggestions: ['Weather at Danbury', 'How cold is it up there?', 'Book a Discovery Flight'], state: { lastKind: 'sop' } },
+      );
+    }
+    const c = sopBy(/weather minimums/i);
+    return out(
+      'weather-policy',
+      'Lessons and flights go ahead in plenty of weather, as long as conditions are within VFR rules and Darcy’s SOP minimums — mainly how low the clouds are, how far you can see, and the wind. Light rain under high clouds can be fine; low clouds, storms, strong gusts or icing aren’t. Your instructor makes the call on the day.\n\nFlying *in* clouds takes an **instrument rating**, which Darcy also teaches.',
+      { cards: c ? [sopCard(c)] : [], suggestions: ['Weather at Danbury', 'Solo weather minimums', 'Instrument rating'], state: { lastKind: 'weather-policy' } },
+    );
+  }
+
+  // --- medical conditions ---
+  if (/\b(glasses|contacts|contact lenses|vision|eyesight|lasik|color ?blind\w*|diabet\w*|insulin|blood pressure|hypertension|heart (condition|disease|attack|problems?)|medications?|meds|antidepressants?|ssris?|depression|anxiety|adhd|asthma|seizures?|epilepsy|sleep apnea|cancer|surgery|deaf|hearing (loss|aid))\b/.test(t) && /\b(fly|flying|pilot|medical|license|licence|ame|faa|certificate|pass|still)\b/.test(t)) {
+    const notes: string[] = [];
+    if (/\b(glasses|contacts|contact lenses|vision|eyesight|lasik)\b/.test(t)) notes.push('**Glasses or contacts are fine** — your medical will just say you must wear them when you fly.');
+    if (/\bcolor ?blind/.test(t)) notes.push('**Color vision** issues can often be resolved with an alternative FAA color test or a one-time light-gun test.');
+    if (/\b(diabet|insulin)/.test(t)) notes.push('**Diabetes** can be OK; insulin-treated diabetes needs an FAA Special Issuance with extra paperwork.');
+    if (/\b(adhd|depression|anxiety|antidepressant|ssri|medication|meds)\b/.test(t)) notes.push('**ADHD, depression, anxiety and many medications** usually need extra FAA review — talk to an AME *before* you apply, because what you report can’t be taken back.');
+    if (!notes.length) notes.push('Many conditions are certifiable, sometimes with extra paperwork (a Special Issuance).');
+    return out(
+      'medical',
+      notes.join('\n') + '\n\nThe person to ask is an FAA **Aviation Medical Examiner (AME)** — many will do a quick consultation before you apply. This is general information, not medical advice.',
+      { cards: [linkCard('FAA guide for medical examiners', 'How the FAA handles specific conditions and medications.', 'https://www.faa.gov/ame_guide', 'Open the AME guide')], suggestions: ['Medical certificate classes', 'BasicMed', 'How do I become a pilot?'], state: { lastKind: 'topic', lastId: 'medical' } },
+    );
+  }
+
+  // --- nerves, motion sickness ---
+  if (/\b(air ?sick\w*|motion sick\w*|nause\w*|throw up|puke|vomit\w*|scared|afraid|scary|nervous|fear\w*|heights|anxious|panic)\b/.test(t)) {
+    return out(
+      'nerves',
+      'Totally normal to wonder! Most people who are nervous about heights find that a small airplane doesn’t feel like standing on a ledge — there’s no sense of falling, just a wide view. A few tips:\n- Tell your pilot you’re a bit nervous; they’ll keep things smooth and explain every sound.\n- Have a light meal beforehand and skip a big coffee.\n- If you feel queasy, look at the horizon, open the fresh-air vent, and say so — they can level off or head back.\n- Mornings and evenings have the smoothest air.\nA Discovery Flight is the gentlest way to find out how you like it.',
+      { cards: expBySlug(snap, 'discovery-flight') ? [experienceCard(expBySlug(snap, 'discovery-flight') as Experience, snap)] : [], suggestions: ['Is flying safe?', 'Best time to fly', 'Book a Discovery Flight'], state: { lastKind: 'experience', lastId: 'discovery-flight' } },
+    );
+  }
+
+  // --- safety ---
+  if (/\bis (flying|general aviation|it safe to (fly|learn)|a small plane|small planes|darcy)\b.{0,15}\bsafe\b|\bhow safe\b|\bsafety record\b|\bare (small|little|light) (planes|airplanes|aircraft) safe\b|\bis flying safe\b|\bis it safe\b(?!.*\b(today|now|tomorrow)\b)/.test(t)) {
+    return out(
+      'safety',
+      'Safety is built into how Darcy runs: every airplane is maintained by Darcy’s own maintenance shop (FAA-certified A&P/IA mechanics), every flight follows the school’s Standard Operating Procedures — including weather minimums and fuel reserves — and every lesson is with an FAA-certified instructor. Training itself is about managing risk: you practice engine failures, stalls and go-arounds with an instructor until they’re second nature.',
+      { cards: [linkCard('Darcy SOP', 'The rules every Darcy flight follows.', '/sop', 'Read the SOP')], suggestions: ['What happens if the engine fails?', 'Will I get airsick?', 'Book a Discovery Flight'] },
+    );
+  }
+
+  // --- passengers / group size ---
+  if (!bookingVerb && /\b(bring|take|come with|ride with|join|fly with)\b.{0,25}\b(friends?|wife|husband|girlfriend|boyfriend|partner|kids?|son|daughter|family|passengers?|someone|guests?|mom|dad|mother|father|parents?)\b|\bhow many (people|passengers|of us|seats|persons|adults|kids)\b|\b(\d|two|three|four) (people|passengers|of us|persons|adults)\b|\bpassengers? (allowed|come|ride)\b/.test(t)) {
+    const maxSeats = Math.max(0, ...planes.map((a) => a.seats || 0)) || 4;
+    return out(
+      'passengers',
+      'Darcy’s airplanes are mostly ' + maxSeats + '-seaters (the C-152 has 2 seats), so with the pilot there’s room for up to **' + (maxSeats - 1) + ' passengers** — how many can go depends on everyone’s weight and the fuel needed. ' +
+        (ride ? 'For ' + (exp ? 'the **' + exp.title + '**' : 'a flight experience') + ', tell the team how many are coming and their approximate weights when you book, and they’ll confirm — ' : 'Ask the team — ') +
+        call + '.',
+      { cards: exp ? [experienceCard(exp, snap)] : [contactCard(snap)], suggestions: ['Is there a weight limit?', 'Book a Discovery Flight', 'NYC Skyline Tour'], state: exp ? { lastKind: 'experience', lastId: exp.slug, pending: 'book:' + exp.slug } : {} },
+    );
+  }
+
+  // --- aircraft performance specs ---
+  const famHits = findAircraft(snap, raw).filter((a) => !a.simulator);
+  if (famHits.length && /\b(how (high|fast|far|much fuel|much weight|many gallons)|ceiling|max(imum)? (weight|gross|altitude|speed|takeoff weight)|gross weight|useful load|fuel (capacity|tanks?)|top speed|range|endurance|fuel burn|gph)\b/.test(t)) {
+    const fams = uniq(famHits.map((a) => a.family));
+    const typical = fams.map((f) => FAMILY_TYPICAL[f]).filter(Boolean);
+    return out(
+      'aircraft-specs',
+      'Darcy’s ' + famHits.length + ' matching airplane' + (famHits.length > 1 ? 's' : '') + ':\n' + famHits.map((a) => '- ' + aircraftLine(a)).join('\n') +
+        (typical.length ? '\n\n' + typical.join('\n\n') : '') +
+        '\n\nExact numbers vary by airplane — the POH for that tail number is the authority, and the [W&B calculator](/wb) handles weights for Darcy’s fleet.',
+      { cards: famHits.slice(0, 2).map(aircraftCard), suggestions: ['Weight & balance calculator', 'Tell me about the fleet', 'Cessna vs Piper'], state: { lastKind: 'aircraft', lastId: String(famHits[0].id) } },
+    );
+  }
+
+  // --- weight limit ---
+  if (!bookingVerb && /\bweight (limit|limits|restriction)s?\b|\btoo heavy\b|\bmax(imum)? (passenger |pilot |person )?weight\b|\bweigh (over|more than)\b|\bhow (heavy|much) can (i|we|you) (weigh|be)\b/.test(t)) {
+    return out(
+      'weight-limit',
+      'There isn’t one fixed number per person — every flight has to stay within the airplane’s maximum weight and balance limits, which depend on all the people, bags and fuel together. When you book, tell the team everyone’s approximate weight so the pilot can plan seating and fuel — ' + call + '.',
+      { cards: [linkCard('Weight & balance', 'How weight and balance work for each flight.', '/wb', 'W&B calculator')], suggestions: ['How many people can come?', 'Book a Discovery Flight'] },
+    );
+  }
+
+  // --- superlatives about the fleet ---
+  if (/\b(fastest|quickest|newest|most powerful|slowest)\b/.test(t) && /\b(planes?|airplanes?|aircraft|one|you have|fleet)\b/.test(t)) {
+    const speed = (a: Aircraft) => parseFloat(String(a.cruise || '0')) || 0;
+    const power = (a: Aircraft) => a.horsepower || 0;
+    const sorted = planes.slice().sort((a, b) => (/power/.test(t) ? power(b) - power(a) : /slow/.test(t) ? speed(a) - speed(b) : speed(b) - speed(a)));
+    const top = sorted[0];
+    if (top && !/newest/.test(t)) {
+      return out('fleet', 'That’s the ' + aircraftLine(top), { cards: [aircraftCard(top)], suggestions: ['Tell me about the fleet', 'Cessna vs Piper'], state: { lastKind: 'aircraft', lastId: String(top.id) } });
+    }
+  }
+  if (/\bbest\b.{0,25}\b(planes?|airplanes?|aircraft)\b.{0,25}\b(train|training|learn|learning|students?|beginners?)\b|\bwhich (plane|airplane|aircraft) (should i|do i|is best|is better)\b/.test(t)) {
+    const tp = topicById('cessna-vs-piper');
+    if (tp) return topicHandler(ctx, tp);
+  }
+
+  // --- twins ---
+  if (/\b(twins?|twin[- ]engines?|multi[- ]?engine (planes?|airplanes?|aircraft)|two engines?|seminole|duchess|seneca|baron)\b/.test(t) && /\b(have|has|own|fly|rent|use|got|any)\b/.test(t)) {
+    const twins = planes.filter((a) => /multi|twin|seminole|duchess|seneca|baron|apache|aztec/i.test(a.name + ' ' + a.type));
+    const p = progBySlug(snap, 'multi-engine');
+    return out(
+      'twin',
+      twins.length
+        ? 'Yes: ' + twins.map((a) => aircraftLine(a)).join(' ')
+        : 'Darcy’s current fleet list doesn’t include a twin. Multi-engine training is offered, though — ' + call + ' for current aircraft availability and pricing.',
+      { cards: p ? [programCard(p, snap)] : [], suggestions: ['Tell me about the fleet', 'Multi-Engine requirements'], state: { lastKind: 'program', lastId: 'multi-engine' } },
+    );
+  }
+
+  // --- avionics ---
+  if (/\b(avionics|g1000|g3x|g5|gtn|gns|garmin|aspen|glass cockpit|autopilots?|gps|ifr (equipped|certified|capable)|steam gauges?|six[- ]pack)\b/.test(t) && /\b(your|you|planes?|airplanes?|aircraft|fleet|have|has|does|do|172|piper|cessna)\b/.test(t) && !/\b(install|installation|upgrade|repair|fix|add|put in)\b/.test(t)) {
+    const re = /(G1000|G3X|G5|GTN|GNS|Garmin|Aspen|autopilot|glass|GPS|ADS-B|avionics|IFR)/i;
+    const lines = planes
+      .map((a) => {
+        const sent = a.description.split(/(?<=\.)\s+/).find((x) => re.test(x));
+        return sent ? '- **' + (a.tail || a.model) + '**: ' + truncate(sent, 160) : null;
+      })
+      .filter((x): x is string => !!x);
+    let ifr = '';
+    const inst = progBySlug(snap, 'instrument');
+    if (inst && inst.fleetUsed) {
+      const fu = parseJson<{ name: string; description: string }[]>(inst.fleetUsed, []);
+      const f = fu.find((x) => /ifr|gps/i.test(x.name + ' ' + x.description));
+      if (f) ifr = '\n\nFor instrument training Darcy uses a ' + f.name + ': ' + f.description;
+    }
+    return out(
+      'avionics',
+      (lines.length ? 'Here’s what the fleet descriptions mention:\n' + lines.join('\n') : 'The website doesn’t list the avionics in each airplane.') + ifr + '\n\nFor exact panels in a specific airplane, ' + call + '.',
+      { cards: [linkCard('The Darcy fleet', 'Photos and specs for every airplane.', '/fleet', 'See the fleet')], suggestions: ['Tell me about the fleet', 'Instrument rating'] },
+    );
+  }
+
+  // --- not offered ---
+  if (/\b(helicopters?|choppers?|rotorcraft)\b/.test(t)) {
+    return out('not-offered', 'Darcy flies airplanes, not helicopters — but the airplane tours give you the same views:\n' + snap.experiences.filter((x) => /tour/i.test(x.title)).map((x) => '- **' + x.title + '** — ' + x.price).join('\n'), {
+      cards: snap.experiences.filter((x) => /nyc|city/i.test(x.slug)).slice(0, 2).map((x) => experienceCard(x, snap)),
+      suggestions: ['NYC Skyline Tour', 'City Lights Night Tour', 'Gift card'],
+    });
+  }
+  if (/\b(drones?|part 107|uas|quadcopters?|remote pilot)\b/.test(t)) {
+    return out(
+      'not-offered',
+      'Darcy doesn’t offer drone training. Flying a drone for work or pay needs an FAA **Part 107 remote pilot certificate** (a knowledge test at an FAA testing center); recreational flyers just take the free online **TRUST** test. Details are at faa.gov/uas.',
+      { cards: [linkCard('FAA drone rules', 'Part 107 and recreational flying.', 'https://www.faa.gov/uas', 'faa.gov/uas')], suggestions: ['How do I become a pilot?', 'Book a Discovery Flight'] },
+    );
+  }
+
+  // --- careers and certificates ---
+  if (/\b(sport pilots?|light[- ]sport|lsa|recreational pilots?)\b/.test(t)) {
+    const tp = topicById('sport-pilot');
+    if (tp) return topicHandler(ctx, tp);
+  }
+  if (/\b(become|becoming|be) (a |an )?(cfi|cfii|flight instructor|instructor)\b|\bcfi (training|course|program|rating|certificate|checkride)\b|\b(offer|teach|do you do|have) (a )?cfi\b|\binstructor (rating|certificate|training|course)\b/.test(t)) {
+    const tp = topicById('become-cfi');
+    if (tp) return topicHandler(ctx, tp);
+  }
+  if (/\b(hiring|jobs?|careers? (at|with)|employment|openings?|work (for|at) (you|darcy)|looking for (work|a job)|do you hire|are you hiring|recruit\w*)\b/.test(t)) {
+    return out('jobs', 'Darcy doesn’t post openings on the website. To ask about instructor, mechanic or office jobs, email **' + s.email + '** with your résumé and certificates, or call ' + s.phone + '.', contactOnly);
+  }
+  if (/\b(airlines?|atp|career|professional pilot|fly for a living|get paid to fly)\b/.test(t) && /\b(become|be|path|get|how|career|can i|want|steps|road|start)\b/.test(t) && !/\b(requirements?|hours|minimums?|1500|1,500)\b/.test(t)) {
+    return out(
+      'career',
+      'The usual path to the airlines:\n1. **Private pilot** → 2. **Instrument rating** → 3. **Commercial pilot** (plus **multi-engine**) — Darcy trains all of these.\n4. **Flight instructor (CFI)** — most pilots instruct to build time.\n5. **Airline transport pilot (ATP)** at 1,500 hours (less with a restricted ATP), then airline hiring.\nAlong the way you’ll need a **first-class medical** for airline work.',
+      { cards: [programCard(progBySlug(snap, 'commercial') || snap.programs[0], snap)], suggestions: ['ATP requirements', 'How do I become a pilot?', 'Commercial pilot requirements'] },
+    );
+  }
+  if (/\bdifferences? between\b|\bversus\b|\bvs\.?\b/.test(t)) {
+    if (/\b(cessna|piper|172|pa-?28|high wing|low wing|skyhawk|warrior)\b/.test(t)) {
+      const tp = topicById('cessna-vs-piper');
+      if (tp) return topicHandler(ctx, tp);
+    }
+    if (/\b(private|commercial|instrument|sport|atp|student|certificate|rating|license|licence)\b/.test(t)) {
+      const tp = topicById('pilot-certificates');
+      if (tp) return topicHandler(ctx, tp);
+    }
+  }
+
+  // --- airports, owner, visiting ---
+  if (/\b(fly|flying|land|landing|go) (in)?to (jfk|kennedy|lga|la ?guardia|newark|ewr|teterboro|teb|big airports?|major airports?)\b|\bfly into class (b|bravo)\b/.test(t)) {
+    return out(
+      'big-airports',
+      'A private pilot *can* fly into a big Class B airport like JFK, LaGuardia or Newark with an ATC clearance, but it’s rarely practical — heavy airline traffic, delays and high fees — and student pilots can’t solo there at all. Darcy’s **NYC tours** give you the best part: down the Hudson River past the skyline, without the airline traffic.',
+      { cards: snap.experiences.filter((x) => /nyc/i.test(x.slug)).map((x) => experienceCard(x, snap)), suggestions: ['What is class B airspace?', 'NYC Skyline Tour', 'Airspace entry requirements'] },
+    );
+  }
+  if (/\b(owner|owns|founder|founded (by|darcy)|who runs|in charge|boss|chief pilot|chief instructor|head instructor|director)\b/.test(t)) {
+    const brent = snap.instructors.find((i) => /owner/i.test(i.role)) || snap.instructors.find((i) => /brent/i.test(i.name));
+    const chief = /\b(chief|head)\b/.test(t);
+    return out(
+      'owner',
+      brent
+        ? '**' + brent.name + '** owns Darcy Aviation and founded it in ' + s.established + '. ' + (brent.bio ? truncate(brent.bio, 240) : '') + (chief ? '\n\nFor who holds the chief instructor role today, ' + call + '.' : '')
+        : 'Darcy Aviation was founded in ' + s.established + ' by Brent Darcy.',
+      { cards: brent ? [instructorCard(brent)] : [], suggestions: ['Meet the instructors', 'About Darcy', 'Book a Discovery Flight'] },
+    );
+  }
+  if (/\bpark(ing)?\b(?! brake)/.test(t)) {
+    return out('parking', 'Darcy is at **' + s.address + '**, on ' + s.airport + '. If you’re not sure where to park when you arrive, ' + call + ' and the team will point you in. [Get directions](' + s.mapsUrl + ').', contactOnly);
+  }
+  if (/\b(can|could|may) (i|we) (visit|come (by|see|look)|stop by|drop (by|in)|tour (the|your)|see the (planes|school|hangar))\b|\bvisit (the|your) (school|facility|hangar|office)\b|\bstop by\b|\bwalk[- ]?ins?\b/.test(t)) {
+    return out('visit', 'Absolutely — come by **' + s.address + '** during opening hours (' + s.hours + '). It’s best to call ' + s.phone + ' first so an instructor is free to show you around and answer questions.', contactOnly);
+  }
+  if (/\b(christmas|thanksgiving|new year'?s?|easter|july 4(th)?|fourth of july|memorial day|labor day|holidays?)\b/.test(t)) {
+    return out('holidays', 'Darcy is open ' + s.hours + ', but holiday hours can differ — ' + call + ' to check.', contactOnly);
+  }
+
+  // --- money ---
+  if (/\b(credit cards?|debit cards?|cash|venmo|zelle|paypal|apple pay|google pay|payment methods?|how (do|can) i pay|pay (with|by|monthly|in installments|over time|as (i|you) go)|monthly payments?|installments?|financ\w*|loans?|payment plans?|pay for (training|lessons|my training))\b/.test(t)) {
+    const c = sopBy(/payment/i);
+    const fin = faqAnswer(snap, /financing/i);
+    return out(
+      'payment',
+      'Flight experiences and gift cards are paid online by card at checkout on Flight Circle, Darcy’s booking system.' +
+        (c ? '\n\n**Training — from the SOP:** ' + truncate(c.text, 380) : '') +
+        (fin ? '\n\n**Financing:** ' + fin : '') +
+        '\n\nQuestions about payment? ' + call.charAt(0).toUpperCase() + call.slice(1) + '.',
+      { cards: [contactCard(snap)], suggestions: ['How much does a private pilot license cost?', 'Book a Discovery Flight', 'Gift card'] },
+    );
+  }
+  if (/\b(discounts?|coupons?|promo( codes?)?|deals?|military|veterans?|gi bill|va benefits?|student rates?|block (time|rates?|hours)|prepa(y|id)\w*|packages?)\b/.test(t)) {
+    const gi = /\b(gi bill|va benefits?|veterans?|military)\b/.test(t);
+    return out(
+      'discounts',
+      'Discounts and packages aren’t published on the website — ' + call + ' to ask what’s available right now.' +
+        (gi ? ' About the GI Bill: VA benefits only cover flight training at VA-approved schools (and usually not the private pilot certificate itself), so ask Darcy whether they’re approved.' : ''),
+      contactOnly,
+    );
+  }
+  if (/\bpart (61|141)\b|\b141\b/.test(t)) {
+    return out(
+      'part-61-141',
+      'The website doesn’t say whether Darcy trains under Part 61 or Part 141 — ' + call + ' to ask. The difference: **Part 141** schools follow an FAA-approved syllabus with stage checks (35-hour minimum for a private certificate); **Part 61** is more flexible and built around you (40-hour minimum). Most students end up needing 60–70 hours either way.',
+      { cards: [contactCard(snap)], suggestions: ['Private pilot requirements', 'How do I become a pilot?'] },
+    );
+  }
+
+  // --- training logistics ---
+  if (/\bground school\b|\bground (training|lessons?|instruction)\b|\b(knowledge|written) test (prep|course|study)\b|\bonline (course|ground)\b|\bstudy materials?\b/.test(t)) {
+    const ppl = progBySlug(snap, 'ppl');
+    const gs = ppl ? ppl.curriculum.find((c) => /ground/i.test(c.title)) : undefined;
+    const sporty = sopWith(/sporty/i);
+    return out(
+      'ground-school',
+      'Ground school is part of Darcy’s **Private Pilot** program' + (gs ? ' and covers:\n' + gs.items.map((i) => '- ' + i).join('\n') : '.') +
+        (sporty ? '\n\nStudents also get course materials (including Sporty’s course guides) in their Flight Circle account.' : '') +
+        '\n\nFor a separate or online ground school option, ' + call + '.',
+      { cards: ppl ? [programCard(ppl, snap)] : [], suggestions: ['FAA knowledge test', 'How do I become a pilot?', 'Private pilot requirements'], state: { lastKind: 'program', lastId: 'ppl' } },
+    );
+  }
+  if (/\bstudent pilot (certificate|license|licence|card|id)\b/.test(t) && /\b(get|apply|how|where|obtain)\b/.test(t)) {
+    return out(
+      'student-certificate',
+      'You apply online through the FAA’s **IACRA** system — your Darcy instructor helps you set it up and verifies your ID. It’s free, and the plastic card comes by mail (usually within a few weeks), so start early: you need it, plus your medical, before you solo.',
+      { suggestions: ['Do I need a medical?', 'When can I solo?', 'How do I become a pilot?'] },
+    );
+  }
+  if (/\b(count|counts|credit|log|logged|go toward|goes toward|apply toward)\b.{0,40}\b(license|licence|training|hours|logbook|certificate)\b/.test(t)) {
+    return out(
+      'counts-toward',
+      'Yes — time you fly with a Darcy instructor can be logged as dual instruction toward your pilot certificate, including a Discovery Flight. Bring a logbook (or pick one up there) and ask your instructor to sign it.',
+      { suggestions: ['Book a Discovery Flight', 'How do I become a pilot?', 'Private pilot requirements'] },
+    );
+  }
+
+  // --- changes to bookings ---
+  if (/\bgift (cards?|certificates?|vouchers?)\b/.test(t) && /\b(expire\w*|expiration|redeem\w*|use (my|a|the|it)|balance|transfer\w*|refund\w*|valid|how long)\b/.test(t)) {
+    return out('gift-help', 'To use a gift card, ' + call + ' with the card details and the team will book your flight. Expiration and refund terms are shown at purchase on Flight Circle — check your receipt or ask the team.', contactOnly);
+  }
+  if (/\b(cancel\w*|reschedul\w*|no[- ]?shows?|change (my|the) (date|booking|time|reservation)|move my (flight|lesson|booking|tour))\b/.test(t)) {
+    const c = sopBy(/no show/i);
+    if (ride || /\b(booking|reservation|gift)\b/.test(t)) {
+      return out('reschedule', 'To reschedule or cancel a flight experience, ' + call + ' with your booking details — the earlier the better.' + (c ? ' (For training lessons, Darcy’s SOP asks for at least 12 hours’ notice.)' : ''), contactOnly);
+    }
+    if (c) return sopHandler(ctx, c);
+  }
+
+  // --- photos ---
+  if (/\b(photos?|pictures?|pics|camera|video|film|gopro|selfies?)\b/.test(t) && /\b(take|taking|bring|allowed|can i|can we|ok to|during)\b/.test(t) && !/\b(of|see) (the|your) (fleet|planes?|airplanes?|aircraft|instructors?|team)\b/.test(t)) {
+    return out(
+      'photos',
+      'Yes, bring your phone — the views are half the fun! Keep a good grip (a wrist strap helps), since loose items in the cockpit are a hazard, and check with your pilot before mounting a camera.',
+      { suggestions: ['NYC Skyline Tour', 'Best time to fly', 'Book a Discovery Flight'] },
+    );
+  }
+  return null;
+}
+
 // ---------- router ----------
 
 async function route(ctx: Ctx): Promise<Out> {
@@ -1327,6 +1700,10 @@ async function route(ctx: Ctx): Promise<Out> {
   if (RX.joke.test(t)) return smalltalk(ctx, 'joke');
   if (RX.fact.test(t)) return smalltalk(ctx, 'fact');
 
+  const cur = await curatedHandler(ctx);
+  if (cur) return cur;
+
+  const liveAsk = stationsInText(raw).length > 0 || RX.liveWx.test(t);
   const topics = matchTopics(raw);
   const topicScore = topics[0] ? topics[0].score : 0;
   const fars = matchFarQuick(raw);
@@ -1340,6 +1717,7 @@ async function route(ctx: Ctx): Promise<Out> {
   if (
     topicScore >= 12 &&
     topicScore > farScore &&
+    !(liveAsk && RX.wx.test(t)) &&
     (RX.explain.test(t) || RX.farWords.test(t) || (topicScore >= 18 && !schoolIntent && !RX.book.test(t) && !RX.price.test(t)))
   ) {
     return topicHandler(ctx, topics[0].topic);
@@ -1349,7 +1727,7 @@ async function route(ctx: Ctx): Promise<Out> {
 
   const farStrong = farScore >= 15 && (RX.farWords.test(t) || !schoolIntent || !!fars[0].ref.sopHint);
 
-  if (RX.wx.test(t) && (RX.liveWx.test(t) || stations.length > 0 || !farStrong)) {
+  if (RX.wx.test(t) && !POLICY_WX.test(t) && !DEFINE_WX.test(t) && (RX.liveWx.test(t) || stations.length > 0 || !farStrong)) {
     if (RX.airport.test(t) && !RX.windish.test(t) && !/\b(weather|metar|taf|forecast|visibility|ceiling)\b/.test(t)) return airportHandler(ctx);
     const wx = await weatherHandler(ctx);
     if (RX.book.test(t) && !RX.gift.test(t)) {

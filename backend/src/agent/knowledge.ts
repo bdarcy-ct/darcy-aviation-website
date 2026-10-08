@@ -197,7 +197,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'crosswind',
     title: 'Crosswind landings',
-    keywords: ['crosswind landing', 'crosswind landings', 'land in a crosswind', 'crosswind technique', 'crab', 'side slip', 'sideslip', 'wing low'],
+    keywords: ['crosswind landing', 'crosswind landings', 'land in a crosswind', 'crosswind technique', 'crab', 'side slip', 'sideslip', 'wing low', 'what is a slip', 'forward slip', 'slip'],
     body: L(
       'Most pilots **crab** into the wind on final to track the centerline, then switch to a **sideslip (wing-low)** for the flare: bank into the wind with aileron and use opposite rudder to keep the nose straight down the runway. You touch down on the upwind main wheel first and add more aileron into the wind as you slow down.',
       'Every airplane has a maximum demonstrated crosswind in its POH, and Darcy’s SOP sets wind limits for students. Ask “crosswind at Danbury” for the live components on each runway.',
@@ -227,7 +227,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'pilot-certificates',
     title: 'Pilot certificates and ratings',
-    keywords: ['pilot certificates', 'types of pilot license', 'types of pilot licenses', 'kinds of pilot license', 'certificate vs rating', 'what ratings are there', 'pilot license types', 'career path', 'career pilot', 'become an airline pilot', 'path to the airlines'],
+    keywords: ['pilot certificates', 'types of pilot license', 'types of pilot licenses', 'kinds of pilot license', 'certificate vs rating', 'what ratings are there', 'pilot license types', 'career path', 'career pilot', 'become an airline pilot', 'path to the airlines', 'airline pilot', 'difference between private and commercial', 'private vs commercial', 'private and commercial'],
     body: L(
       'The usual ladder for airplane pilots:',
       '- **Student pilot** — solo with your instructor’s endorsements',
@@ -330,6 +330,80 @@ export const TOPICS: Topic[] = [
       'Darcy’s NYC tours fly the **Hudson River corridor** under the FAA’s New York Special Flight Rules Area (14 CFR Part 93, Subpart W). It has its own procedures for altitudes, speeds, lights and radio calls. Your Darcy pilot handles all of it — you get the skyline at eye level.',
     ),
     link: { label: 'NYC tours', href: '/experiences' },
+  },
+  {
+    id: 'landing',
+    title: 'How you land an airplane',
+    keywords: ['how do you land', 'how to land', 'landing a plane', 'how do planes land', 'how do pilots land', 'flare', 'the flare'],
+    body: L(
+      'Landing is a controlled glide to the runway. On final approach you slow to the approach speed, add flaps, and aim for a spot on the runway.',
+      'A few feet above the ground you level off and **flare** — gently raise the nose as the airplane slows, so the main wheels touch first — then keep it straight with the rudder and brake gently.',
+      'It’s the skill students practice most (lots of touch-and-goes), and your instructor is right there until you’ve got it.',
+    ),
+    related: ['traffic-pattern', 'crosswind'],
+  },
+  {
+    id: 'navigation',
+    title: 'How pilots navigate (VOR, GPS, ILS)',
+    keywords: ['what is a vor', 'what is vor', 'vor', 'vors', 'what is an ils', 'ils', 'gps navigation', 'how do pilots navigate', 'navigation', 'pilotage', 'dead reckoning', 'ndb', 'rnav'],
+    body: L(
+      'Pilots navigate several ways, and training covers all of them:',
+      '- **Pilotage**: following landmarks on a chart — rivers, highways, towns, lakes.',
+      '- **Dead reckoning**: working out heading and time from airspeed, wind and distance.',
+      '- **VOR**: ground radio beacons; the receiver shows which radial you’re on, so you can fly to or from the station.',
+      '- **GPS**: satellite navigation, now the main tool in most cockpits and tablets.',
+      '- **ILS**: a precision instrument approach that guides you left-right and up-down to the runway in low clouds — part of instrument training.',
+    ),
+    related: ['airspace'],
+  },
+  {
+    id: 'adsb',
+    title: 'ADS-B',
+    keywords: ['what is ads b', 'what is adsb', 'ads b explained', 'ads b in', 'ads b out'],
+    body: L(
+      '**ADS-B** (Automatic Dependent Surveillance–Broadcast): with **ADS-B Out**, your airplane broadcasts its GPS position, altitude and speed to air traffic control and other aircraft. **ADS-B In** lets you see nearby traffic and weather on a tablet or panel display.',
+      'ADS-B Out has been required in most controlled airspace around busy airports since January 1, 2020. Darcy’s maintenance shop installs ADS-B equipment — ask about avionics installs.',
+    ),
+    link: { label: 'Maintenance', href: '/maintenance' },
+  },
+  {
+    id: 'temperature-aloft',
+    title: 'How cold it is up there',
+    keywords: ['how cold is it up there', 'how cold is it up', 'cold up there', 'temperature up there', 'temperature at altitude', 'is it cold in the plane', 'heat in the plane', 'heater in the plane', 'colder up high'],
+    body: L(
+      'Air cools about **2°C (3.5°F) for every 1,000 ft**, so at a typical 2,500–3,000 ft cruising altitude it’s roughly 5–6°C (10°F) cooler than on the ground.',
+      'The airplanes have cabin heat, so you’ll be comfortable — in winter just dress in layers.',
+    ),
+  },
+  {
+    id: 'best-time',
+    title: 'The best time to fly',
+    keywords: ['best time to fly', 'best time of day to fly', 'best time of day', 'best time for a flight', 'best time for my flight', 'smoothest air', 'bumpy', 'turbulence', 'is it bumpy'],
+    body: L(
+      '**Mornings and early evenings** usually have the smoothest air and the lightest winds. Midday sun heats the ground and stirs up bumps (thermals), especially in summer.',
+      'For scenic tours, a clear day with good visibility is best — and evening for the City Lights Night Tour.',
+    ),
+    related: ['flight-categories'],
+  },
+  {
+    id: 'sport-pilot',
+    title: 'Sport pilot certificate',
+    keywords: ['sport pilot', 'sport pilot license', 'sport pilot certificate', 'light sport', 'light sport aircraft', 'lsa', 'recreational pilot'],
+    body: L(
+      'A **sport pilot certificate** lets you fly light-sport aircraft with fewer requirements — traditionally a minimum of 20 hours and a U.S. driver’s license instead of an FAA medical — but with limits on the airplane, passengers and when you can fly. The FAA expanded the light-sport rules in 2025, so check the current limits.',
+      'Darcy’s programs focus on the **private pilot certificate**, which has far fewer limits. Call to ask about sport pilot training.',
+    ),
+    related: ['pilot-certificates'],
+  },
+  {
+    id: 'become-cfi',
+    title: 'Becoming a flight instructor (CFI)',
+    keywords: ['become a cfi', 'become a flight instructor', 'become an instructor', 'cfi training', 'cfi course', 'cfi rating', 'cfi certificate', 'flight instructor certificate', 'cfii', 'mei'],
+    body: L(
+      'To become a **CFI** (certified flight instructor) you need a **commercial pilot certificate** (or ATP) with an **instrument rating**, two FAA knowledge tests (Fundamentals of Instructing and the Flight Instructor test), spin-awareness training with a logbook endorsement, and a checkride (14 CFR 61.183). **CFII** adds instrument instruction; **MEI** adds multi-engine.',
+      'Many pilots instruct to build hours toward the airlines. Darcy’s listed programs go up through commercial and multi-engine — call to ask about CFI training.',
+    ),
+    related: ['pilot-certificates'],
   },
   {
     id: 'first-lesson',
