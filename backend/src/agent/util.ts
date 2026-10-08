@@ -63,15 +63,30 @@ export function siteUrl(path = ''): string {
   return base + (path.startsWith('/') ? path : '/' + path);
 }
 
-export async function fetchJson(url: string, timeoutMs = 8000): Promise<unknown> {
+async function fetchJsonOnce(url: string, timeoutMs: number): Promise<unknown> {
   const res = await fetch(url, {
     headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!res.ok) throw new Error('HTTP ' + res.status + ' from ' + new URL(url).host);
+  if (!res.ok) {
+    const err = new Error('HTTP ' + res.status + ' from ' + new URL(url).host) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
   const text = await res.text();
   if (!text.trim()) return null;
   return JSON.parse(text);
+}
+
+/** GET JSON with one quick retry on timeouts, network errors and 5xx (public data APIs hiccup). */
+export async function fetchJson(url: string, timeoutMs = 8000): Promise<unknown> {
+  try {
+    return await fetchJsonOnce(url, timeoutMs);
+  } catch (err) {
+    const status = (err as { status?: number }).status;
+    if (status && status < 500) throw err;
+    return fetchJsonOnce(url, Math.min(timeoutMs, 6000));
+  }
 }
 
 export async function fetchText(url: string, timeoutMs = 8000, accept = '*/*'): Promise<{ status: number; text: string }> {

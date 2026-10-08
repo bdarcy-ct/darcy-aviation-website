@@ -407,13 +407,12 @@ async function weatherHandler(ctx: Ctx, opts: { taf?: boolean; station?: string 
   }
   if (wantTaf) {
     try {
-      let tafs = await getTafs(ids);
-      const missing = ids.filter((id) => !tafs.some((x) => x.station === id));
-      const extra = uniq(missing.flatMap((id) => TAF_NEIGHBORS[id] || [])).filter((id) => !ids.includes(id));
-      if (extra.length) {
-        const more = await getTafs(extra);
-        tafs = tafs.concat(more.filter((x) => !tafs.some((y) => y.station === x.station)));
-      }
+      // One request covers the airport and its TAF-issuing neighbors (Danbury has no TAF).
+      const neighbors = uniq(ids.flatMap((id) => TAF_NEIGHBORS[id] || [])).filter((id) => !ids.includes(id));
+      const all = await getTafs([...ids, ...neighbors]);
+      const missing = ids.filter((id) => !all.some((x) => x.station === id));
+      const extra = neighbors.filter((id) => missing.some((m) => (TAF_NEIGHBORS[m] || []).includes(id)));
+      const tafs = [...all.filter((x) => ids.includes(x.station)), ...all.filter((x) => extra.includes(x.station))];
       if (missing.length) {
         lines.push(
           missing.map((id) => (id === 'KDXR' ? 'Danbury doesn’t issue a TAF' : id + ' doesn’t issue a TAF')).join('; ') + (extra.length && tafs.length ? ' — here are the nearest forecasts.' : '.'),
