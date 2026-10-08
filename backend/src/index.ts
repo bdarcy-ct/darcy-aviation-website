@@ -1,3 +1,4 @@
+import { webcrypto } from 'crypto';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -13,6 +14,11 @@ import publicRoutes from './routes/public';
 import wbRoutes from './routes/wb';
 import gameRoutes from './routes/game';
 import { copilotRouter, mcpRouter } from './routes/copilot';
+
+// Node 18 (what Railway resolves from engines >=18) has no global Web Crypto; the MCP SDK needs it.
+if (!(globalThis as { crypto?: unknown }).crypto) {
+  (globalThis as { crypto?: unknown }).crypto = webcrypto;
+}
 
 const app = express();
 const PORT = process.env.PORT || 3001;
