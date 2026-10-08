@@ -1,5 +1,5 @@
 // Optional AI mode. Off unless COPILOT_AI=anthropic|openai and a key is set
-// (COPILOT_AI_KEY, or ANTHROPIC_API_KEY / OPENAI_API_KEY). The model answers with the
+// (COPILOT_AI_KEY, or ANTHROPIC_API_KEY / OPENAI_API_KEY / XAI_API_KEY; COPILOT_AI=xai for Grok). The model answers with the
 // same read-only tools as the MCP server; on any error the keyless engine answers instead.
 import { AgentCard, AgentReply, ChatTurn } from './types';
 import { DEFAULT_SUGGESTIONS } from './chat';
@@ -7,7 +7,7 @@ import { TOOLS, ToolContext, jsonSchema, runTool } from './tools';
 import { getSnapshot } from './site';
 import { toSpeech, truncate } from './util';
 
-type Provider = 'anthropic' | 'openai';
+type Provider = 'anthropic' | 'openai' | 'xai';
 
 interface AiConfig {
   provider: Provider;
@@ -18,12 +18,19 @@ interface AiConfig {
 const DEFAULT_MODEL: Record<Provider, string> = {
   anthropic: 'claude-opus-4-6',
   openai: 'gpt-5-mini',
+  xai: 'grok-4.20-0309-non-reasoning',
+};
+
+const CHAT_URL: Record<'openai' | 'xai', string> = {
+  openai: 'https://api.openai.com/v1/chat/completions',
+  xai: 'https://api.x.ai/v1/chat/completions',
 };
 
 export function aiConfig(): AiConfig | null {
   const provider = String(process.env.COPILOT_AI || '').trim().toLowerCase();
-  if (provider !== 'anthropic' && provider !== 'openai') return null;
-  const key = process.env.COPILOT_AI_KEY || (provider === 'anthropic' ? process.env.ANTHROPIC_API_KEY : process.env.OPENAI_API_KEY) || '';
+  if (provider !== 'anthropic' && provider !== 'openai' && provider !== 'xai') return null;
+  const fallbackKey = provider === 'anthropic' ? process.env.ANTHROPIC_API_KEY : provider === 'xai' ? process.env.XAI_API_KEY : process.env.OPENAI_API_KEY;
+  const key = process.env.COPILOT_AI_KEY || fallbackKey || '';
   if (!key) return null;
   return { provider, key, model: process.env.COPILOT_AI_MODEL || DEFAULT_MODEL[provider] };
 }
@@ -33,14 +40,24 @@ export function aiStatus(): { enabled: boolean; provider?: Provider; model?: str
   return c ? { enabled: true, provider: c.provider, model: c.model } : { enabled: false };
 }
 
+function discoveryAge(snap: ReturnType<typeof getSnapshot>): string {
+  const p = snap.programs.find((x) => x.slug === 'discovery');
+  return (p && p.requirements.find((r) => /\b\d{1,2} years? old\b|\bage\b/i.test(r))) || '';
+}
+
 function systemPrompt(origin: string): string {
-  const s = getSnapshot().school;
+  const snap = getSnapshot();
+  const s = snap.school;
+  const facts = snap.experiences.map((e) => '- ' + e.title + ': ' + e.price + ' (' + e.highlights.join('; ') + ') — book: ' + e.bookingUrl).join('\n');
   const today = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
   return [
     'You are Darcy Copilot, the assistant on the Darcy Aviation website (' + origin + ').',
     'Darcy Aviation is a flight school and aircraft maintenance shop at ' + s.airport + ' (' + s.airportCode + '), ' + s.address + '. Phone ' + s.phone + ', email ' + s.email + ', open ' + s.hours + '. Today is ' + today + ' (Eastern time).',
     'Style: warm, upbeat and concise — usually 2 to 6 sentences, with short bullet lists only when they help. Use light markdown (bold, links), no tables. Replies may be read aloud. Friendly chit-chat is welcome; steer back to flying when it fits.',
-    'Facts: use the tools for anything about Darcy (prices, programs, fleet, instructors, SOP, hours, maintenance). Never invent prices, rates, availability, discounts or policies. If the tools don’t have it, say so and give the phone number.',
+    'Facts: use the tools for anything about Darcy (prices, programs, fleet, instructors, SOP, hours, maintenance). Only state Darcy facts that appear in these instructions or in tool results — never invent or guess durations, ages, prices, rates, what a rate includes, availability, discounts, seat counts for a booking, or policies. If the tools don’t say, say you’re not sure and give the phone number. Passenger counts depend on weights and fuel, so tell people to confirm their group with the team.',
+    'Flight experiences (exact, from the website):\n' + facts + '\nGift cards: ' + s.giftLink,
+    'Ages: ' + (discoveryAge(snap) ? 'Discovery Flight requirement from the website: "' + discoveryAge(snap) + '". ' : '') + 'FAA minimums are 16 to solo, 17 for a private pilot certificate, 18 for commercial. For anything else about ages or young children, tell people to call.',
+    'Discounts, packages, financing, refunds and gift-card terms are not published: never say whether they exist — tell people to call or email.',
     'Bookings: when someone wants to book or buy something (an experience, a gift card, training), call get_booking_link and share that exact link. You cannot book anything yourself — the person checks out on Flight Circle. Flight training starts with a Discovery Flight. Rental and instruction rates are not published — refer to the phone number.',
     'Weather: use get_weather for live METARs and TAFs. Say it is not an official briefing, and that the instructor or dispatcher makes the go/no-go call under Darcy’s SOP.',
     'Regulations: use far_quick_reference and get_far_section. Cite the 14 CFR section and link the eCFR. Note it is a plain-English summary, not legal advice, and that their CFI has the final word. Never encourage breaking an FAR or the SOP.',
@@ -117,9 +134,9 @@ async function runOpenAI(cfg: AiConfig, system: string, turns: ChatTurn[], ctx: 
   const messages: any[] = [{ role: 'system', content: system }, ...turns.map((t) => ({ role: t.role, content: t.text }))];
   for (let round = 0; round < 5; round++) {
     const res = await post(
-      'https://api.openai.com/v1/chat/completions',
+      CHAT_URL[cfg.provider === 'xai' ? 'xai' : 'openai'],
       { authorization: 'Bearer ' + cfg.key },
-      { model: cfg.model, messages, tools, max_completion_tokens: 4000 },
+      cfg.provider === 'xai' ? { model: cfg.model, messages, tools, max_tokens: 1200, temperature: 0.2 } : { model: cfg.model, messages, tools, max_completion_tokens: 4000 },
       45000,
     );
     const msg = res.choices && res.choices[0] && res.choices[0].message;

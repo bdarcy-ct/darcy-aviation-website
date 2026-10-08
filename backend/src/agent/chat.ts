@@ -844,12 +844,20 @@ function ageHandler(ctx: Ctx): Out {
   const disc = expBySlug(snap, 'discovery-flight');
   let reply: string;
   const rideQ = /\b(tours?|ride|rides|discovery|fly the plane|passengers?|come along|go up|sit in|experience)\b/.test(t);
+  const discReq = (progBySlug(snap, 'discovery')?.requirements || []).find((r) => /\b\d{1,2} years? old\b/i.test(r));
+  const discMin = discReq ? Number((/\b(\d{1,2}) years? old\b/i.exec(discReq) || [])[1]) : null;
   if (rideQ && (age === null || age < 16)) {
+    const tooYoung = age !== null && discMin !== null && age < discMin;
     reply =
-      'Kids are welcome! On a **Discovery Flight** a young flyer can take the controls with the instructor right beside them, and the scenic tours are rides with a Darcy pilot, so no license is needed. For little ones, ' +
-      'call ' + snap.school.phone + ' first to check seating (and car seats) for your group.';
+      (discMin !== null
+        ? tooYoung
+          ? 'For the **Discovery Flight**, where you take the controls, Darcy’s requirement is: ' + discReq + '. '
+          : 'Yes! The **Discovery Flight** requirement is: ' + discReq + ' — a young flyer can take the controls with the instructor right beside them. '
+        : 'On a **Discovery Flight** a young flyer can take the controls with the instructor right beside them. ') +
+      'The scenic tours are rides with a Darcy pilot, so no license is needed — for children, call ' + snap.school.phone + ' to check seating for your group.';
   } else if (age !== null && age >= 8 && age < 16) {
     reply =
+      (discMin !== null && age < discMin ? 'Darcy’s Discovery Flight requires students to be ' + discMin + ' or older, so call ' + snap.school.phone + ' to talk about the best way to start. ' : '') +
       'At ' + age + ', you can start flight lessons now — there’s no minimum age to train, and the time you log counts toward your certificate. You can **solo at 16** and earn your **private pilot certificate at 17** (14 CFR 61.83 and 61.103).';
   } else if (age === 16) {
     reply = 'At 16 you can train **and solo** once your instructor signs you off; the **private pilot certificate** comes at **17** (14 CFR 61.83 and 61.103).';

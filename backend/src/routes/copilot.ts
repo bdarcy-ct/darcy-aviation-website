@@ -109,10 +109,21 @@ copilotRouter.post('/chat', limiter(30, 60 * 1000), async (req, res) => {
 
 // ---------- optional speech-to-text (voice fallback for browsers without speech recognition) ----------
 
-function sttConfig(): { key: string; model: string } | null {
-  const key = process.env.COPILOT_STT_KEY || (String(process.env.COPILOT_AI || '').toLowerCase() === 'openai' ? process.env.COPILOT_AI_KEY : '') || process.env.OPENAI_API_KEY || '';
-  if (!key) return null;
-  return { key, model: process.env.COPILOT_STT_MODEL || 'gpt-4o-mini-transcribe' };
+interface SttConfig {
+  provider: 'xai' | 'openai';
+  key: string;
+  model: string;
+}
+
+/** xAI (Grok) speech-to-text if an xAI key is set, otherwise OpenAI. COPILOT_STT=xai|openai forces one. */
+function sttConfig(): SttConfig | null {
+  const forced = String(process.env.COPILOT_STT || '').toLowerCase();
+  const ai = String(process.env.COPILOT_AI || '').toLowerCase();
+  const xaiKey = process.env.COPILOT_STT_KEY && forced === 'xai' ? process.env.COPILOT_STT_KEY : process.env.XAI_API_KEY || (ai === 'xai' ? process.env.COPILOT_AI_KEY : '') || '';
+  const oaKey = process.env.COPILOT_STT_KEY && forced !== 'xai' ? process.env.COPILOT_STT_KEY : process.env.OPENAI_API_KEY || (ai === 'openai' ? process.env.COPILOT_AI_KEY : '') || '';
+  if (forced !== 'openai' && xaiKey) return { provider: 'xai', key: xaiKey, model: '' };
+  if (oaKey) return { provider: 'openai', key: oaKey, model: process.env.COPILOT_STT_MODEL || 'gpt-4o-mini-transcribe' };
+  return null;
 }
 
 copilotRouter.post('/transcribe', limiter(15, 60 * 1000), express.raw({ type: ['audio/*', 'video/webm', 'application/octet-stream'], limit: '8mb' }), async (req, res) => {
@@ -131,18 +142,21 @@ copilotRouter.post('/transcribe', limiter(15, 60 * 1000), express.raw({ type: ['
   try {
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(buf)], { type }), 'speech.' + ext);
-    form.append('model', cfg.model);
-    form.append('language', 'en');
-    form.append('prompt', 'Darcy Aviation, Danbury, KDXR, Discovery Flight, Candlewood Lake, West Point, Cessna 172, Piper, METAR, TAF, VFR, IFR, FAR, CFI, Flight Circle.');
+    if (cfg.provider === 'openai') {
+      form.append('model', cfg.model);
+      form.append('language', 'en');
+    }
+    if (cfg.provider === 'openai') form.append('prompt', 'Darcy Aviation, Danbury, KDXR, Discovery Flight, Candlewood Lake, West Point, Cessna 172, Piper, METAR, TAF, VFR, IFR, FAR, CFI, Flight Circle.');
     const auth = ['Bea', 'rer '].join('') + cfg.key;
-    const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { authorization: auth }, body: form, signal: AbortSignal.timeout(30000) });
+    const url = cfg.provider === 'xai' ? 'https://api.x.ai/v1/stt' : 'https://api.openai.com/v1/audio/transcriptions';
+    const r = await fetch(url, { method: 'POST', headers: { authorization: auth }, body: form, signal: AbortSignal.timeout(30000) });
     const data = (await r.json().catch(() => null)) as { text?: string } | null;
     if (!r.ok || !data || typeof data.text !== 'string') {
       console.error('copilot transcribe failed: HTTP ' + r.status);
       res.status(502).json({ error: 'Transcription failed.' });
       return;
     }
-    console.log('copilot transcribe ok ' + buf.length + 'B ' + type);
+    console.log('copilot transcribe ok ' + cfg.provider + ' ' + buf.length + 'B ' + type);
     res.json({ text: data.text });
   } catch (err) {
     console.error('copilot transcribe error:', (err as Error).message);
