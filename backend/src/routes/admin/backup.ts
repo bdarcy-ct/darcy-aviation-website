@@ -226,4 +226,40 @@ router.post('/restore', requirePersistentStorage, upload.single('backup'), async
   }
 });
 
+// Merge records people submit on the live site (W&B approvals, game players and
+// scores) from a backup into the running database. No restart, so it works even
+// without a volume — used to carry those records over after a deploy wipes the disk.
+const MERGE_TABLES = ['wb_approvals', 'game_players', 'game_scores'];
+
+router.post('/merge-records', upload.single('backup'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No backup file uploaded' });
+  const uploadedPath = req.file.path;
+  let src: Database.Database | null = null;
+  try {
+    src = new Database(uploadedPath, { readonly: true });
+    const result: Record<string, { inBackup: number; added: number }> = {};
+    liveDb.transaction(() => {
+      for (const table of MERGE_TABLES) {
+        const exists = src!.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
+        const liveCols = (liveDb.prepare('PRAGMA table_info(' + table + ')').all() as { name: string }[]).map((c) => c.name);
+        if (!exists || !liveCols.length) continue;
+        const srcCols = (src!.prepare('PRAGMA table_info(' + table + ')').all() as { name: string }[]).map((c) => c.name);
+        const cols = srcCols.filter((c) => liveCols.includes(c));
+        const rows = src!.prepare('SELECT ' + cols.map((c) => '"' + c + '"').join(',') + ' FROM ' + table).all() as Record<string, unknown>[];
+        const insert = liveDb.prepare('INSERT OR IGNORE INTO ' + table + ' (' + cols.map((c) => '"' + c + '"').join(',') + ') VALUES (' + cols.map(() => '?').join(',') + ')');
+        let added = 0;
+        for (const row of rows) added += insert.run(...cols.map((c) => row[c] as never)).changes;
+        result[table] = { inBackup: rows.length, added };
+      }
+    })();
+    res.json({ success: true, merged: result });
+  } catch (error: any) {
+    console.error('Merge records error:', error?.message || error);
+    res.status(400).json({ error: 'Could not merge records from that file' });
+  } finally {
+    try { src?.close(); } catch {}
+    try { fs.unlinkSync(uploadedPath); } catch {}
+  }
+});
+
 export default router;
