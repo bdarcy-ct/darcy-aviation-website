@@ -1,4 +1,5 @@
 import TrainingDetailPage from '../../components/TrainingDetailPage';
+import { GiftStrip } from '../../holiday/GiftPromo';
 
 const heroIcon = (
   <svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -121,6 +122,7 @@ export default function DiscoveryFlight() {
       ctaText="Ready for the experience of a lifetime? Book your Discovery Flight today — no experience needed."
       ctaLink="/experiences"
       seoPath="/training/discovery"
+      topBanner={<GiftStrip className="mt-6" />}
     />
   );
 }

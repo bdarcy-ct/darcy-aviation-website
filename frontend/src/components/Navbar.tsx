@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import WeatherBadge from './WeatherBadge';
+import HolidayLights from '../holiday/HolidayLights';
+import { DISCOVERY_CHECKOUT } from '../holiday/GiftPromo';
+import { GiftIcon } from '../holiday/icons';
+import { useHoliday } from '../holiday/season';
 
 const navLinks = [
   { path: '/', label: 'Home' },
@@ -28,6 +32,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const holiday = useHoliday();
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -63,6 +68,16 @@ export default function Navbar() {
               <span>Danbury Municipal Airport</span>
               <span className="h-3 w-px bg-white/15" />
               <span>Open 7 days · 9am–5pm</span>
+              {holiday.active && (
+                <>
+                  <span className="h-3 w-px bg-white/15" />
+                  <a href={DISCOVERY_CHECKOUT} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 text-[#ff9aa6] hover:text-white">
+                    <GiftIcon className="h-3.5 w-3.5" />
+                    Gift a Discovery Flight
+                    <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                  </a>
+                </>
+              )}
             </div>
             <div className="flex items-center gap-5">
               <a href="tel:+12036170645" className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.12em] text-slate-300 hover:text-gold">
@@ -125,7 +140,7 @@ export default function Navbar() {
                       <PhoneIcon className="w-4 h-4" />
                     </a>
                   )}
-                  <Link to="/experiences" className="btn-gold !px-5 !py-2.5 text-[13px]">
+                  <Link to="/experiences" className="btn-gold snow-cap snow-cap-mini !px-5 !py-2.5 text-[13px]">
                     Book Now
                   </Link>
                 </div>
@@ -140,7 +155,7 @@ export default function Navbar() {
                 >
                   <PhoneIcon className="w-4 h-4" />
                 </a>
-                <Link to="/experiences" className="btn-gold !px-4 !py-2.5 text-[13px]">
+                <Link to="/experiences" className="btn-gold snow-cap snow-cap-mini !px-4 !py-2.5 text-[13px]">
                   Book Now
                 </Link>
                 <button
@@ -161,6 +176,7 @@ export default function Navbar() {
             </div>
           </div>
         </nav>
+        {holiday.active && !isOpen && <HolidayLights />}
       </header>
 
       {/* Mobile menu — full-screen sheet (outside header so backdrop-blur doesn't break fixed positioning) */}
@@ -194,6 +210,12 @@ export default function Navbar() {
             })}
           </div>
           <div className="pt-8 space-y-3">
+            {holiday.active && (
+              <a href={DISCOVERY_CHECKOUT} target="_blank" rel="noopener noreferrer" className="btn-holiday w-full !py-4 text-base" onClick={() => setIsOpen(false)}>
+                <GiftIcon className="h-5 w-5" />
+                Gift a Discovery Flight
+              </a>
+            )}
             <Link to="/experiences" className="btn-gold w-full !py-4 text-base" onClick={() => setIsOpen(false)}>
               Book an Experience
             </Link>

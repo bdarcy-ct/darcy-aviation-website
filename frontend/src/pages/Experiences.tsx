@@ -3,6 +3,7 @@ import GlassCard from '../components/GlassCard';
 import SectionWrapper from '../components/SectionWrapper';
 import SEOHead from '../components/SEOHead';
 import { useExperiences } from '../hooks/useExperiences';
+import { GiftStrip } from '../holiday/GiftPromo';
 
 // FlightCircle booking links for each experience (fallback if no booking_url in CMS)
 const flightCircleLinks: Record<string, string> = {
@@ -154,6 +155,8 @@ function ExperiencesPage() {
           </p>
         </div>
 
+        <GiftStrip className="mb-10" />
+
         {/* Experience Tiles */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {experiences.map((exp, i) => {
@@ -161,7 +164,7 @@ function ExperiencesPage() {
               <a key={i} href={(exp as any).booking_url || flightCircleLinks[exp.slug] || '#'} target="_blank" rel="noopener noreferrer" className="block group relative">
                 <GlassCard delay={i * 100} className={`h-full relative flex flex-col ${exp.featured ? '!border-gold/40' : ''}`}>
                   {exp.featured && (
-                    <div className="absolute -top-3 right-6 bg-gold text-navy-900 font-mono text-[10px] tracking-[0.16em] font-medium px-2.5 py-1 rounded">
+                    <div className="absolute -top-3 right-6 z-10 bg-gold text-navy-900 font-mono text-[10px] tracking-[0.16em] font-medium px-2.5 py-1 rounded">
                       {i === 0 ? 'MOST POPULAR' : 'UNFORGETTABLE'}
                     </div>
                   )}

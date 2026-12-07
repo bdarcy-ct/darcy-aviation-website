@@ -6,15 +6,22 @@ import RichText from './RichText';
 import CardView from './CardView';
 import { CaptureHandle, VoiceError, canListen, canRecord, canSpeak, capture, reportVoice, speak, stopSpeaking, voiceMessage } from './voice';
 import { useWeather } from '../../contexts/WeatherContext';
+import { SantaHat } from '../../holiday/icons';
+import { holidayNow } from '../../holiday/season';
 
 const STORE = 'darcy-copilot-v1';
 const SPEAK_PREF = 'darcy-copilot-speak';
-export const DEFAULT_SUGGESTIONS = ['Book a Discovery Flight', 'Weather at Danbury', 'How do I become a pilot?', 'VFR weather minimums'];
+const HOLIDAY = holidayNow();
+export const DEFAULT_SUGGESTIONS = HOLIDAY
+  ? ['Gift a Discovery Flight', 'Book a Discovery Flight', 'Weather at Danbury', 'How do I become a pilot?']
+  : ['Book a Discovery Flight', 'Weather at Danbury', 'How do I become a pilot?', 'VFR weather minimums'];
 
 const WELCOME: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Hi, I’m **Darcy Copilot**. Ask me about flights and training, the live weather at Danbury, or the FARs — or tell me what you’d like to book. Tap the headset to just talk.',
+  text: HOLIDAY
+    ? 'Happy holidays! I’m **Darcy Copilot**. Shopping for a gift? I can set you up with a Discovery Flight for someone special. You can also ask me about flights and training, the live weather at Danbury, or the FARs. Tap the headset to just talk.'
+    : 'Hi, I’m **Darcy Copilot**. Ask me about flights and training, the live weather at Danbury, or the FARs — or tell me what you’d like to book. Tap the headset to just talk.',
   suggestions: DEFAULT_SUGGESTIONS,
 };
 
@@ -365,6 +372,7 @@ export default function CopilotChat({ variant = 'panel', onClose, onNavigate, in
         <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-md border border-gold/40 bg-gold/10 text-gold">
           <Icon d={P.plane} className="h-4.5 h-[18px] w-[18px] -rotate-45" />
           <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-navy-900 bg-emerald-400" />
+          {HOLIDAY && <SantaHat className="pointer-events-none absolute -left-[9px] -top-[11px] h-[21px] w-[25px] -rotate-[22deg] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]" />}
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-display text-[15px] font-bold leading-tight text-white">Darcy Copilot</p>

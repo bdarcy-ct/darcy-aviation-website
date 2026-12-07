@@ -68,7 +68,7 @@ export default function Contact() {
           {/* Contact Info Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {contactInfo.map((item, i) => (
-              <GlassCard key={i} delay={i * 100} className="!p-6">
+              <GlassCard key={i} delay={i * 100} className="snow-cap-thin !p-6">
                 <div className="flex items-start gap-4">
                   <div className="text-aviation-blue flex-shrink-0 mt-0.5">{item.icon}</div>
                   <div>
@@ -105,7 +105,7 @@ export default function Contact() {
           </GlassCard>
 
           {/* Social Links */}
-          <GlassCard delay={600} className="!p-6">
+          <GlassCard delay={600} className="snow-cap-thin !p-6">
             <div className="text-slate-500 text-xs uppercase tracking-wider mb-3">Follow Us</div>
             <div className="flex gap-3">
               <a

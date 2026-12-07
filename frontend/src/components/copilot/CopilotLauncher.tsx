@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { SantaHat } from '../../holiday/icons';
+import { useHoliday } from '../../holiday/season';
 
 const CopilotChat = lazy(() => import('./CopilotChat'));
 const prefetch = () => {
@@ -17,6 +19,7 @@ export default function CopilotLauncher() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
+  const holiday = useHoliday();
 
   useEffect(() => {
     const onOpen = (e: Event) => {
@@ -67,10 +70,11 @@ export default function CopilotLauncher() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 12 3.27 3.13A59.77 59.77 0 0 1 21.49 12 59.77 59.77 0 0 1 3.27 20.88L6 12Zm0 0h7.5" />
           </svg>
           <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-navy-900 bg-emerald-400" />
+          {holiday.active && <SantaHat className="pointer-events-none absolute -left-[11px] -top-[17px] h-[29px] w-[34px] -rotate-[22deg] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]" />}
         </span>
         <span className="hidden text-left sm:block">
           <span className="block font-display text-sm font-bold leading-tight text-white">Ask Darcy</span>
-          <span className="block font-mono text-[9.5px] uppercase tracking-[0.18em] text-slate-400">Chat · Voice · Book</span>
+          <span className="block font-mono text-[9.5px] uppercase tracking-[0.18em] text-slate-400">{holiday.active ? 'Chat · Voice · Gifts' : 'Chat · Voice · Book'}</span>
         </span>
       </button>
       {open && (

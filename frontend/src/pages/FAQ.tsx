@@ -166,7 +166,7 @@ export default function FAQ() {
                     const key = `${section.category}-${i}`;
                     const isOpen = openItems.has(key);
                     return (
-                      <div key={key} className="glass-card overflow-hidden">
+                      <div key={key} className="glass-card no-snow overflow-hidden">
                         <button
                           onClick={() => toggleItem(key)}
                           className="w-full flex items-center justify-between p-5 text-left group"

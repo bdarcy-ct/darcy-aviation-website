@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
 import GlassCard from './GlassCard';
 import SectionWrapper from './SectionWrapper';
@@ -39,6 +39,8 @@ interface TrainingDetailPageProps {
   ctaText: string;
   ctaLink: string;
   seoPath?: string;
+  /** Optional banner shown above the page's hero (the Discovery Flight's seasonal gift strip). */
+  topBanner?: ReactNode;
 }
 
 const BackArrowIcon = () => (
@@ -102,6 +104,7 @@ export default function TrainingDetailPage({
   ctaText,
   ctaLink,
   seoPath,
+  topBanner,
 }: TrainingDetailPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -121,6 +124,7 @@ export default function TrainingDetailPage({
           <BackArrowIcon />
           <span className="group-hover:underline">Back to All Programs</span>
         </Link>
+        {topBanner}
       </div>
 
       {/* Hero */}
@@ -268,7 +272,7 @@ export default function TrainingDetailPage({
         <h2 className="section-title mb-8">Frequently Asked Questions</h2>
         <div className="max-w-3xl mx-auto space-y-4">
           {faqs.map((faq, i) => (
-            <div key={i} className="glass-card overflow-hidden">
+            <div key={i} className="glass-card no-snow overflow-hidden">
               <button
                 onClick={() => setOpenFaq(openFaq === i ? null : i)}
                 className="w-full flex items-center justify-between p-6 text-left"

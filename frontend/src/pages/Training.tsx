@@ -189,7 +189,7 @@ const faqs = [
             <Link key={i} to={program.slug} className="block group">
               <GlassCard delay={i * 100} className={`h-full ${program.featured ? '!border-gold/30 relative' : ''}`}>
                 {program.featured && (
-                  <div className="absolute -top-3 right-6 bg-gold text-navy-900 font-mono text-[10px] tracking-[0.16em] font-medium px-2.5 py-1 rounded">
+                  <div className="absolute -top-3 right-6 z-10 bg-gold text-navy-900 font-mono text-[10px] tracking-[0.16em] font-medium px-2.5 py-1 rounded">
                     MOST POPULAR
                   </div>
                 )}
@@ -267,7 +267,7 @@ const faqs = [
         </div>
         <div className="max-w-3xl mx-auto space-y-4">
           {faqs.map((faq, i) => (
-            <div key={i} className="glass-card overflow-hidden">
+            <div key={i} className="glass-card no-snow overflow-hidden">
               <button
                 onClick={() => setOpenFaq(openFaq === i ? null : i)}
                 className="w-full flex items-center justify-between p-6 text-left"

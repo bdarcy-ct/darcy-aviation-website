@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useCmsSection } from '../hooks/useCmsContent';
+import { SnowflakeIcon } from '../holiday/icons';
+import { useHoliday } from '../holiday/season';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const holiday = useHoliday();
   const { get: cms } = useCmsSection('contact');
   const phone = cms('phone', '(203) 617-0645');
   const email = cms('email', 'admin@darcyaviation.com');
@@ -13,7 +16,7 @@ export default function Footer() {
   const googleMaps = cms('google_maps', 'https://www.google.com/maps?q=Darcy+Aviation+Danbury+CT');
 
   return (
-    <footer className="relative z-10 mt-24 border-t hairline bg-navy-950/85 backdrop-blur-md">
+    <footer className="snow-cap relative z-10 mt-24 border-t hairline bg-navy-950/85 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
@@ -137,7 +140,8 @@ export default function Footer() {
               href="https://www.flightcircle.com/shop/97822f668fb9/4000001831"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-xl px-4 py-3 text-gold text-sm font-medium hover:bg-gold/20 transition-all group"
+              className={'mt-5 flex items-center gap-2 border rounded-xl px-4 py-3 text-sm font-medium transition-all group ' +
+                (holiday.active ? 'bg-[#c8102e]/25 border-[#ff6b7d]/40 text-[#ffd0d6] hover:bg-[#c8102e]/40' : 'bg-gold/10 border-gold/20 text-gold hover:bg-gold/20')}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
@@ -162,6 +166,17 @@ export default function Footer() {
               <span>Connecticut</span>
             </div>
           </div>
+          {holiday.active && (
+            <div className="mt-6 flex flex-col items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-400 sm:flex-row">
+              <span className="inline-flex items-center gap-2">
+                <SnowflakeIcon className="h-4 w-4 text-[#bfe1ff]" />
+                Happy holidays from all of us at Darcy Aviation
+              </span>
+              <button type="button" onClick={holiday.toggleSnow} aria-pressed={holiday.snow} className="rounded border border-white/15 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-400 transition-colors hover:border-gold/60 hover:text-gold">
+                {holiday.snow ? 'Pause the snow' : 'Let it snow'}
+              </button>
+            </div>
+          )}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-1 mt-4 text-xs text-slate-600">
             <span>Website does not constitute a guarantee of aircraft availability or pricing.</span>
             <a href="tel:+12036170645" className="hover:text-gold transition-colors">Call for current rates</a>

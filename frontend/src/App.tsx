@@ -8,6 +8,9 @@ import CopilotLauncher from './components/copilot/CopilotLauncher';
 import ErrorBoundary from './components/ErrorBoundary';
 import { WeatherProvider } from './contexts/WeatherContext';
 import { AdminProvider } from './contexts/AdminContext';
+import { HolidayProvider, useHoliday } from './holiday/season';
+import Snowfall from './holiday/Snowfall';
+import './holiday/holiday.css';
 
 // Lazy-load pages for better initial load performance
 const Home = lazy(() => import('./pages/Home'));
@@ -51,11 +54,50 @@ function PageLoader() {
   );
 }
 
+/** The public pages. During the holiday season they wear the holiday look (see holiday/season.tsx). */
+function PublicSite() {
+  const { active, snow } = useHoliday();
+  return (
+    <div className={'relative min-h-screen flex flex-col' + (active ? ' holiday-site' : '')}>
+      <WeatherBackground />
+      <ScrollToTop />
+      <Navbar />
+      <main id="main-content" className="relative z-10 flex-1">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/training" element={<Training />} />
+          <Route path="/training/ppl" element={<PPL />} />
+          <Route path="/training/instrument" element={<InstrumentRating />} />
+          <Route path="/training/commercial" element={<Commercial />} />
+          <Route path="/training/multi-engine" element={<MultiEngine />} />
+          <Route path="/training/discovery" element={<DiscoveryFlight />} />
+          <Route path="/training/simulator" element={<SimulatorPage />} />
+          <Route path="/fleet" element={<Fleet />} />
+          <Route path="/maintenance" element={<Maintenance />} />
+          <Route path="/sop" element={<SOP />} />
+          <Route path="/experiences" element={<Experiences />} />
+          {/* /book removed — experiences link directly to FlightCircle */}
+          <Route path="/about" element={<About />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/copilot" element={<CopilotPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+      <BackToTop />
+      <CopilotLauncher />
+      {snow && <Snowfall />}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
     <WeatherProvider>
     <AdminProvider>
+    <HolidayProvider>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Admin Routes - separate from main app */}
@@ -71,40 +113,10 @@ export default function App() {
           <Route path="/dgame" element={<DGame />} />
           
           {/* Main App Routes */}
-          <Route path="/*" element={
-            <div className="relative min-h-screen flex flex-col">
-              <WeatherBackground />
-              <ScrollToTop />
-              <Navbar />
-              <main id="main-content" className="relative z-10 flex-1">
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/training" element={<Training />} />
-                  <Route path="/training/ppl" element={<PPL />} />
-                  <Route path="/training/instrument" element={<InstrumentRating />} />
-                  <Route path="/training/commercial" element={<Commercial />} />
-                  <Route path="/training/multi-engine" element={<MultiEngine />} />
-                  <Route path="/training/discovery" element={<DiscoveryFlight />} />
-                  <Route path="/training/simulator" element={<SimulatorPage />} />
-                  <Route path="/fleet" element={<Fleet />} />
-                  <Route path="/maintenance" element={<Maintenance />} />
-                  <Route path="/sop" element={<SOP />} />
-                  <Route path="/experiences" element={<Experiences />} />
-                  {/* /book removed — experiences link directly to FlightCircle */}
-                  <Route path="/about" element={<About />} />
-                  <Route path="/faq" element={<FAQ />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/copilot" element={<CopilotPage />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </main>
-              <Footer />
-              <BackToTop />
-              <CopilotLauncher />
-            </div>
-          } />
+          <Route path="/*" element={<PublicSite />} />
         </Routes>
       </Suspense>
+    </HolidayProvider>
     </AdminProvider>
     </WeatherProvider>
     </ErrorBoundary>

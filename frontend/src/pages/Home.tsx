@@ -10,6 +10,10 @@ import VideoHero from '../components/VideoHero';
 import ReviewCarousel from '../components/ReviewCarousel';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useExperiences } from '../hooks/useExperiences';
+import BannerPlane from '../holiday/BannerPlane';
+import GiftPromo, { DISCOVERY_CHECKOUT, HeroGiftCard } from '../holiday/GiftPromo';
+import { GiftIcon, SnowflakeIcon } from '../holiday/icons';
+import { countdownLabel, useHoliday } from '../holiday/season';
 
 interface Testimonial {
   id: number;
@@ -34,6 +38,7 @@ interface ServiceTile {
 export default function Home() {
   const { get: cms } = useCmsContent();
   const { experiences } = useExperiences();
+  const holiday = useHoliday();
 
   // Experiences board + discovery pricing come from the CMS so prices never drift
   const fallbackBoard = [
@@ -56,6 +61,9 @@ export default function Home() {
     price: discoveryExp?.price || '$279',
     duration: (discoveryExp?.highlights || []).find((h) => /min|hour/i.test(h)) || '~30 min',
   };
+  // The same flight, as the holiday gift (checkout link from the CMS when it has one)
+  const giftFlight = { ...discovery, bookingUrl: discoveryExp?.booking_url || undefined };
+  const giftCheckout = giftFlight.bookingUrl || DISCOVERY_CHECKOUT;
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [serviceTiles, setServiceTiles] = useState<ServiceTile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -254,8 +262,9 @@ export default function Home() {
       <section className="relative min-h-[100svh] flex items-end overflow-hidden">
         <VideoHero />
         <div className="absolute inset-0 film-grain pointer-events-none" />
+        {holiday.active && <BannerPlane />}
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-10 md:pb-12">
+        <div className={'relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 md:pb-12 ' + (holiday.active ? 'pt-[136px] sm:pt-40 lg:pt-48' : 'pt-32')}>
           <div className="grid lg:grid-cols-12 gap-10 items-end">
             {/* Headline column */}
             <div className="lg:col-span-8">
@@ -270,6 +279,12 @@ export default function Home() {
                 <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-gold">
                   FAA-certified instructors
                 </span>
+                {holiday.active && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#ff6b7d]/45 bg-[#c8102e]/25 backdrop-blur px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#ffd0d6]">
+                    <SnowflakeIcon className="h-3.5 w-3.5 text-white" />
+                    {countdownLabel(holiday.daysToChristmas)}
+                  </span>
+                )}
               </div>
 
               {/* Headline keeps the original typeface (Inter) and blue-to-gold gradient */}
@@ -289,17 +304,31 @@ export default function Home() {
                 {cms('hero', 'subheadline', "Connecticut's premier flight training destination. Professional instruction, premium fleet, and unforgettable scenic tours at Danbury Municipal Airport.")}
               </p>
 
-              <div className="mt-9 flex flex-col sm:flex-row sm:items-center gap-3 animate-rise" style={{ animationDelay: '380ms' }}>
+              <div className="mt-9 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 animate-rise" style={{ animationDelay: '380ms' }}>
+                {holiday.active && (
+                  <a href={giftCheckout} target="_blank" rel="noopener noreferrer" className="btn-holiday text-base !py-3.5">
+                    <GiftIcon className="w-5 h-5" />
+                    Gift a Discovery Flight
+                  </a>
+                )}
                 <Link to="/experiences" className="btn-gold text-base !py-3.5 group">
                   <svg className="w-4 h-4 transition-transform group-hover:-rotate-12" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                   </svg>
                   Book an Experience
                 </Link>
-                <Link to="/training" className="btn-blue text-base !py-3.5 backdrop-blur-sm">
-                  Learn to Fly
-                </Link>
+                {!holiday.active && (
+                  <Link to="/training" className="btn-blue text-base !py-3.5 backdrop-blur-sm">
+                    Learn to Fly
+                  </Link>
+                )}
                 <div className="flex items-center gap-6 sm:ml-4 pt-2 sm:pt-0">
+                  {holiday.active && (
+                    <Link to="/training" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-200 hover:text-gold">
+                      Learn to Fly
+                      <span className="transition-transform group-hover:translate-x-1">→</span>
+                    </Link>
+                  )}
                   <Link to="/fleet" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-200 hover:text-gold">
                     Our Fleet
                     <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -314,6 +343,9 @@ export default function Home() {
 
             {/* Discovery flight "boarding pass" */}
             <div className="hidden lg:block lg:col-span-4 animate-rise" style={{ animationDelay: '520ms' }}>
+              {holiday.active ? (
+                <HeroGiftCard flight={giftFlight} />
+              ) : (
               <Link to="/experiences" className="group block rounded-xl border border-white/15 bg-navy-900/60 backdrop-blur-xl overflow-hidden shadow-2xl shadow-black/40 hover:border-gold/50 transition-colors">
                 <div className="flex items-center justify-between px-5 py-3 border-b border-white/10 font-mono text-[10.5px] uppercase tracking-[0.18em] text-slate-400">
                   <span>First flight</span>
@@ -342,6 +374,7 @@ export default function Home() {
                   </div>
                 </div>
               </Link>
+              )}
             </div>
           </div>
 
@@ -361,6 +394,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ============================ HOLIDAY GIFT (seasonal) ============================ */}
+      <GiftPromo flight={giftFlight} />
 
       {/* ============================ SERVICES ============================ */}
       <SectionWrapper className="!pt-24 md:!pt-32">
@@ -391,7 +427,7 @@ export default function Home() {
                     <div className="absolute inset-0 flex items-center justify-center text-gold">{service.icon}</div>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/20 to-transparent" />
-                  <span className="absolute top-4 left-4 font-mono text-[11px] tracking-[0.2em] text-white/90 bg-navy-900/60 backdrop-blur px-2 py-1 rounded">
+                  <span className={'absolute left-4 font-mono text-[11px] tracking-[0.2em] text-white/90 bg-navy-900/60 backdrop-blur px-2 py-1 rounded ' + (holiday.active ? 'top-9' : 'top-4')}>
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -534,7 +570,7 @@ export default function Home() {
                 href="https://www.flightcircle.com/shop/97822f668fb9/4000001759"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-blue text-base !py-3.5"
+                className={(holiday.active ? 'btn-holiday' : 'btn-blue') + ' text-base !py-3.5'}
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
