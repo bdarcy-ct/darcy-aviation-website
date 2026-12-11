@@ -9,7 +9,7 @@ import { chat, DEFAULT_SUGGESTIONS } from '../agent/chat';
 import { aiChat, aiStatus } from '../agent/ai';
 import { TOOLS, absolute } from '../agent/tools';
 import { MCP_VERSION, createMcpServer } from '../agent/mcp';
-import { bookingOptions, getSnapshot } from '../agent/site';
+import { bookingOptions, findRetiredExperience, getSnapshot } from '../agent/site';
 import { AgentState, ChatTurn } from '../agent/types';
 
 export function requestOrigin(req: Request): string {
@@ -96,7 +96,9 @@ copilotRouter.post('/chat', limiter(30, 60 * 1000), async (req, res) => {
   }
   const started = Date.now();
   try {
-    const wantLocal = req.body?.mode === 'local';
+    // A message naming a flight that has been taken off sale is answered by the built-in engine,
+    // which says so in fixed words; the AI model has been seen offering to arrange such flights anyway.
+    const wantLocal = req.body?.mode === 'local' || !!findRetiredExperience(getSnapshot(), message);
     const reply = (!wantLocal && (await aiChat(message, cleanHistory(req.body?.history), { origin: requestOrigin(req) }))) || (await chat({ message, state: cleanState(req.body?.state) }));
     console.log('copilot ' + reply.mode + ' intent=' + reply.intent + ' ' + (Date.now() - started) + 'ms q="' + redactQ(message) + '"');
     res.json(reply);

@@ -24,6 +24,7 @@ const CASES: Case[] = [
   { q: ['Tell me about the Discovery Flight', 'Book the city lights night tour'], intent: /^book-menu$/, text: /isn’t offering the \*\*City Lights Night Tour\*\*/ },
   { q: 'How much is the West Point tour?', intent: /price/, text: /isn’t offering the \*\*West Point & Hudson River Tour\*\* right now[\s\S]*Candlewood Lake Tour/ },
   { q: 'Tell me about the NYC skyline tour', intent: /experiences/, text: /isn’t offering the \*\*NYC Skyline Tour\*\*/ },
+  { q: 'Do you have night tours over New York?', intent: /experiences/, text: /isn’t offering the \*\*City Lights Night Tour\*\* right now/ },
   { q: ['Tell me about the Candlewood Lake tour', 'sure'], intent: /^book$/, url: /4000001846/ },
   { q: 'Do you sell gift cards?', intent: /gift/, url: /4000001831/ },
   { q: 'Can I buy the city lights tour as a gift?', intent: /gift/, text: /isn’t offering the \*\*City Lights Night Tour\*\*/, url: /4000001831/ },
