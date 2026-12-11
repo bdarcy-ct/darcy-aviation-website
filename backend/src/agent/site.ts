@@ -412,7 +412,7 @@ export function findExperience(snap: SiteSnapshot, text: string): Experience | n
 }
 
 const EXPERIENCE_NAMES: Record<string, string> = {
-  'candlewood-lake-tour': 'Candlewood Lake Tour',
+  'candlewood-lake-tour': 'Candlewood Lake Discovery Flight',
   'west-point-hudson-river-tour': 'West Point & Hudson River Tour',
   'city-lights-night-tour': 'City Lights Night Tour',
   'nyc-skyline-tour': 'NYC Skyline Tour',

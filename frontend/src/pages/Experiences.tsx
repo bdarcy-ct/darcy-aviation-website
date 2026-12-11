@@ -68,7 +68,7 @@ const fallbackExperiences = [
   },
   {
     slug: 'candlewood-lake-tour',
-    title: 'Candlewood Lake Tour',
+    title: 'Candlewood Lake Discovery Flight',
     price: '$290',
     description: 'Soar over the majestically wooded Candlewood Lake region. Take in sweeping views of Connecticut\'s largest lake, rolling hills, and charming shoreline communities from the best seat in the house.',
     highlights: ['~45 minutes', 'Scenic lake views', 'Perfect for families'],

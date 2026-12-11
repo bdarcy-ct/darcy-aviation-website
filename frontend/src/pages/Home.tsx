@@ -38,7 +38,7 @@ export default function Home() {
   // Experiences board + discovery pricing come from the CMS so prices never drift
   const fallbackBoard = [
     { title: 'Discovery Flight', duration: '~30 minutes', price: '$279' },
-    { title: 'Candlewood Lake Tour', duration: '~45 minutes', price: '$290' },
+    { title: 'Candlewood Lake Discovery Flight', duration: '~45 minutes', price: '$290' },
   ];
   const board = experiences.length > 0
     ? experiences.map((exp) => ({
