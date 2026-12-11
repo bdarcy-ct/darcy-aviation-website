@@ -175,6 +175,9 @@ const CIRRUS_DISCOVERY = {
   bookingUrl: 'https://www.flightcircle.com/shop/97822f668fb9/4000035073',
 };
 
+// The Candlewood Lake flight's heading on the site (renamed from "Candlewood Lake Tour", Dec 2026).
+const CANDLEWOOD_TITLE = 'Candlewood Lake Discovery Flight';
+
 const EXPERIENCES_SUBHEADLINE =
   'From your first discovery flight to a scenic tour over Candlewood Lake — flying experiences for every occasion.';
 const EXPERIENCES_META_DESCRIPTION = 'Discovery flights, Candlewood Lake tours and full-motion simulator sessions from Danbury CT.';
@@ -1305,7 +1308,7 @@ export function initializeDatabase(): void {
       ],
       [
         'candlewood-lake-tour',
-        'Candlewood Lake Tour',
+        CANDLEWOOD_TITLE,
         '$339',
         'Soar over the majestically wooded Candlewood Lake region. Take in sweeping views of Connecticut\'s largest lake, rolling hills, and charming shoreline communities from the best seat in the house.',
         '<svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" /></svg>',
@@ -1697,6 +1700,11 @@ export function initializeDatabase(): void {
         CIRRUS_DISCOVERY.bookingUrl,
       );
     }
+  });
+
+  // Dec 2026: the Candlewood Lake Tour is now headed "Candlewood Lake Discovery Flight" (unless it was retitled in the CMS).
+  runOnce('2026-12-candlewood-discovery-flight-title', () => {
+    db.prepare("UPDATE experiences SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = 'candlewood-lake-tour' AND title = 'Candlewood Lake Tour'").run(CANDLEWOOD_TITLE);
   });
 
   // Fold any recovered WAL pages into the main database file after startup.

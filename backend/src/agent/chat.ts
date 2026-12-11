@@ -856,7 +856,7 @@ function experienceHandler(ctx: Ctx): Out {
       (showstoppers.length > 1 ? ' are the showstoppers.' : ' is the showstopper.') +
       ' Everything Darcy offers:';
   } else if (!gone && expBySlug(snap, 'candlewood-lake-tour') && /\b(kids?|family|families|children|son|daughter)\b/.test(t)) {
-    intro = 'For families, the **Candlewood Lake Tour** is a favorite. Everything Darcy offers:';
+    intro = 'For families, the **' + expBySlug(snap, 'candlewood-lake-tour')!.title + '** is a favorite. Everything Darcy offers:';
   }
   return {
     intent: 'experiences',
