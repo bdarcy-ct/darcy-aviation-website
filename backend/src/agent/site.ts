@@ -393,7 +393,7 @@ export function findProgram(snap: SiteSnapshot, text: string): Program | null {
 const EXPERIENCE_PATTERNS: [string, RegExp][] = [
   ['candlewood-lake-tour', /\bcandlewood\b|\blake tour\b/],
   ['west-point-hudson-river-tour', /\bwest ?point\b|\bhudson\b/],
-  ['city-lights-night-tour', /\bcity lights\b|\bnight tour\b|\bnight (sightseeing|scenic)\b/],
+  ['city-lights-night-tour', /\bcity lights\b|\bnight tours?\b|\bnight (sightseeing|scenic)\b/],
   ['nyc-skyline-tour', /\bnyc\b|\bnew york\b|\bmanhattan\b|\bskyline\b|\bstatue of liberty\b/],
   ['cirrus-discovery', /\bcirrus (discovery|flight|experience|ride)\b|\bsr-?20 (discovery|flight|experience|ride)\b/],
   ['discovery-flight', /\bdiscovery\b|\bintro(ductory)? (flight|lesson)\b|\bdemo flight\b|\btrial (flight|lesson)\b|\bfirst (flight|lesson)\b/],
