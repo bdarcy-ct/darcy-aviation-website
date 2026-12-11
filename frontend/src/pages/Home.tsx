@@ -39,9 +39,6 @@ export default function Home() {
   const fallbackBoard = [
     { title: 'Discovery Flight', duration: '~30 minutes', price: '$279' },
     { title: 'Candlewood Lake Tour', duration: '~45 minutes', price: '$290' },
-    { title: 'West Point & Hudson River Tour', duration: '~1 hour', price: '$379' },
-    { title: 'NYC Skyline Tour', duration: '~1.5 hours', price: '$550' },
-    { title: 'City Lights Night Tour', duration: '~1.5 hours', price: '$680' },
   ];
   const board = experiences.length > 0
     ? experiences.map((exp) => ({
@@ -117,12 +114,12 @@ export default function Home() {
     },
     {
       icon: (
-        <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
+        <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
       ),
-      title: 'Scenic Tours',
-      desc: 'From $279 — Discovery flights, Candlewood Lake, West Point, NYC Skyline, and City Lights night tours.',
-      link: '/experiences',
-      images: ['/images/scenic/scenic-1.jpg', '/images/scenic/scenic-2.jpg', '/images/scenic/scenic-3.jpg', '/images/scenic/scenic-4.jpg', '/images/scenic/scenic-5.jpg', '/images/scenic/scenic-6.jpg', '/images/scenic/scenic-7.jpg', '/images/scenic/scenic-8.jpg', '/images/scenic/scenic-9.jpg', '/images/scenic/scenic-10.jpg', '/images/scenic/scenic-11.jpg', '/images/scenic/scenic-12.jpg', '/images/scenic/scenic-13.jpg'],
+      title: 'Discovery Flight',
+      desc: 'Take the controls with a certified instructor and see Candlewood Lake from the air. About 30 minutes in the sky, no experience needed.',
+      link: '/training/discovery',
+      images: ['/images/scenic/scenic-13.jpg', '/images/scenic/scenic-4.jpg', '/images/scenic/scenic-11.jpg', '/images/scenic/scenic-7.jpg'],
     },
   ];
 
@@ -233,16 +230,6 @@ export default function Home() {
                   "description": "Take your first step to become a pilot with a 30-minute introductory flight."
                 },
                 "price": "279.00",
-                "priceCurrency": "USD"
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "NYC Skyline Tour",
-                  "description": "Fly through Manhattan's iconic skyline along the Hudson River."
-                },
-                "price": "550.00",
                 "priceCurrency": "USD"
               }
             ]
@@ -478,7 +465,7 @@ export default function Home() {
               <div className="eyebrow">Experiences</div>
               <h2 className="section-title mt-5">Unforgettable flying experiences</h2>
               <p className="text-slate-300 leading-relaxed">
-                From your first discovery flight to a breathtaking night tour over the Manhattan skyline —
+                From your first discovery flight to a scenic tour over Candlewood Lake —
                 we offer unique flying experiences for every occasion.
               </p>
               <div className="mt-auto pt-10 flex flex-col sm:flex-row gap-3">

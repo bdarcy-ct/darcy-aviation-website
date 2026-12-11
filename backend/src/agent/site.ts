@@ -395,6 +395,7 @@ const EXPERIENCE_PATTERNS: [string, RegExp][] = [
   ['west-point-hudson-river-tour', /\bwest ?point\b|\bhudson\b/],
   ['city-lights-night-tour', /\bcity lights\b|\bnight tour\b|\bnight (sightseeing|scenic)\b/],
   ['nyc-skyline-tour', /\bnyc\b|\bnew york\b|\bmanhattan\b|\bskyline\b|\bstatue of liberty\b/],
+  ['cirrus-discovery', /\bcirrus (discovery|flight|experience|ride)\b|\bsr-?20 (discovery|flight|experience|ride)\b/],
   ['discovery-flight', /\bdiscovery\b|\bintro(ductory)? (flight|lesson)\b|\bdemo flight\b|\btrial (flight|lesson)\b|\bfirst (flight|lesson)\b/],
   ['simulator-intro', /\bsim(ulator)?s?\b|\bredbird\b|\bmcx\b/],
 ];
@@ -406,6 +407,26 @@ export function findExperience(snap: SiteSnapshot, text: string): Experience | n
       const e = snap.experiences.find((x) => x.slug === slug);
       if (e) return e;
     }
+  }
+  return null;
+}
+
+const EXPERIENCE_NAMES: Record<string, string> = {
+  'candlewood-lake-tour': 'Candlewood Lake Tour',
+  'west-point-hudson-river-tour': 'West Point & Hudson River Tour',
+  'city-lights-night-tour': 'City Lights Night Tour',
+  'nyc-skyline-tour': 'NYC Skyline Tour',
+  'cirrus-discovery': 'Cirrus Discovery Flight',
+  'discovery-flight': 'Discovery Flight',
+  'simulator-intro': 'simulator session',
+};
+
+/** The flight a message asks for when it is switched off in the CMS (no longer sold) and nothing on sale matches. */
+export function findRetiredExperience(snap: SiteSnapshot, text: string): string | null {
+  if (findExperience(snap, text)) return null;
+  const t = lower(text);
+  for (const [slug, re] of EXPERIENCE_PATTERNS) {
+    if (re.test(t) && !snap.experiences.some((x) => x.slug === slug)) return EXPERIENCE_NAMES[slug] || null;
   }
   return null;
 }

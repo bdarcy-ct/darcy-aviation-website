@@ -139,6 +139,46 @@ export function seedFleetAndTeam(): void {
   })();
 }
 
+// Tours taken off the site in Dec 2026. They stay in the CMS, switched off, so they can be
+// brought back under Admin → Experiences.
+const HIDDEN_TOURS = ['west-point-hudson-river-tour', 'nyc-skyline-tour', 'city-lights-night-tour'];
+
+// Home page's third tile: the Discovery Flight, shown with the Candlewood Lake photos.
+const DISCOVERY_TILE_DESCRIPTION =
+  'Take the controls with a certified instructor and see Candlewood Lake from the air. About 30 minutes in the sky, no experience needed.';
+const DISCOVERY_TILE_IMAGES = [
+  '/images/scenic/scenic-13.jpg',
+  '/images/scenic/scenic-4.jpg',
+  '/images/scenic/scenic-11.jpg',
+  '/images/scenic/scenic-7.jpg',
+];
+
+// Prices Brent set in the live CMS on Nov 3, 2026: [slug, earlier default, live price]. The live site has
+// no Railway volume, so every deploy rebuilds its database from these seeds; they have to match.
+const LIVE_PRICE_UPDATES: [string, string, string][] = [
+  ['discovery-flight', '$279', '$299'],
+  ['candlewood-lake-tour', '$290', '$339'],
+  ['west-point-hudson-river-tour', '$379', '$399'],
+  ['nyc-skyline-tour', '$550', '$579'],
+  ['city-lights-night-tour', '$680', '$699'],
+  ['simulator-intro', '$200/hour', '$199'],
+];
+
+// The Cirrus SR20 Discovery Flight, exactly as Brent added it in the live CMS (Oct 21, 2026).
+const CIRRUS_DISCOVERY = {
+  slug: 'cirrus-discovery',
+  title: 'Cirrus Discovery Flight',
+  price: '$399',
+  description:
+    "Experience the excitement of flying with a Cirrus SR20 Discovery Flight at Darcy Aviation! Enjoy approximately 45 minutes in the air alongside one of our experienced flight instructors as you explore the skies, experience the Cirrus's modern glass cockpit, and get a firsthand look at what it's like to fly one of aviation's most advanced single-engine aircraft.",
+  highlights: ['~45 Minutes ', 'Innovative Safety Features', 'Advanced Glass Cockpit '],
+  bookingUrl: 'https://www.flightcircle.com/shop/97822f668fb9/4000035073',
+};
+
+const EXPERIENCES_SUBHEADLINE =
+  'From your first discovery flight to a scenic tour over Candlewood Lake — flying experiences for every occasion.';
+const EXPERIENCES_META_DESCRIPTION = 'Discovery flights, Candlewood Lake tours and full-motion simulator sessions from Danbury CT.';
+
 export function initializeDatabase(): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS bookings (
@@ -517,7 +557,7 @@ export function initializeDatabase(): void {
 
       // Experiences
       ['experiences', 'headline', 'Unforgettable Flying Experiences'],
-      ['experiences', 'subheadline', 'From your first discovery flight to a breathtaking night tour over the Manhattan skyline — five unique flying experiences for every occasion.'],
+      ['experiences', 'subheadline', EXPERIENCES_SUBHEADLINE],
       ['experiences', 'discovery_price', '$279'],
       ['experiences', 'candlewood_price', '$290'],
       ['experiences', 'westpoint_price', '$379'],
@@ -603,13 +643,11 @@ export function initializeDatabase(): void {
         2
       ],
       [
-        'Scenic Tours',
-        'From $279 — Discovery flights, Candlewood Lake, West Point, NYC Skyline, and City Lights night tours.',
-        '/experiences',
-        '<svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>',
-        JSON.stringify([
-          '/images/scenic/scenic-1.jpg', '/images/scenic/scenic-2.jpg', '/images/scenic/scenic-3.jpg', '/images/scenic/scenic-4.jpg', '/images/scenic/scenic-5.jpg', '/images/scenic/scenic-6.jpg', '/images/scenic/scenic-7.jpg', '/images/scenic/scenic-8.jpg', '/images/scenic/scenic-9.jpg', '/images/scenic/scenic-10.jpg', '/images/scenic/scenic-11.jpg', '/images/scenic/scenic-12.jpg', '/images/scenic/scenic-13.jpg'
-        ]),
+        'Discovery Flight',
+        DISCOVERY_TILE_DESCRIPTION,
+        '/training/discovery',
+        '<svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>',
+        JSON.stringify(DISCOVERY_TILE_IMAGES),
         3
       ]
     ];
@@ -1249,60 +1287,76 @@ export function initializeDatabase(): void {
   const experiencesCount = db.prepare('SELECT COUNT(*) as count FROM experiences').get() as { count: number };
   if (experiencesCount.count === 0) {
     const insertExperience = db.prepare(`
-      INSERT INTO experiences (slug, title, price, description, icon_svg, highlights, featured, sort_order)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO experiences (slug, title, price, description, icon_svg, highlights, featured, sort_order, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     
     const experiencesData = [
       [
         'discovery-flight',
         'Discovery Flight',
-        '$279',
+        '$299',
         'Take the captain\'s seat and experience the thrill of flying firsthand. Whether it\'s been a lifelong dream or a spark of curiosity, grab the controls with an experienced instructor by your side and see the world from above.',
         '<svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>',
         JSON.stringify(['~30 minutes', 'You fly the plane', 'No experience needed']),
+        1,
         1,
         1
       ],
       [
         'candlewood-lake-tour',
         'Candlewood Lake Tour',
-        '$290',
+        '$339',
         'Soar over the majestically wooded Candlewood Lake region. Take in sweeping views of Connecticut\'s largest lake, rolling hills, and charming shoreline communities from the best seat in the house.',
         '<svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" /></svg>',
         JSON.stringify(['~45 minutes', 'Scenic lake views', 'Perfect for families']),
         0,
-        2
+        2,
+        1
       ],
       [
         'west-point-hudson-river-tour',
         'West Point & Hudson River Tour',
-        '$379',
+        '$399',
         'Fly over the storied grounds of the West Point Military Academy, then navigate your way down the legendary Hudson River. A stunning blend of American history and natural beauty from an altitude most only dream of.',
         '<svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" /></svg>',
         JSON.stringify(['~1 hour', 'West Point flyover', 'Hudson River corridor']),
         0,
-        3
+        3,
+        0 // hidden: see HIDDEN_TOURS
+      ],
+      [
+        CIRRUS_DISCOVERY.slug,
+        CIRRUS_DISCOVERY.title,
+        CIRRUS_DISCOVERY.price,
+        CIRRUS_DISCOVERY.description,
+        null,
+        JSON.stringify(CIRRUS_DISCOVERY.highlights),
+        1,
+        3,
+        1
       ],
       [
         'nyc-skyline-tour',
         'NYC Skyline Tour',
-        '$550',
+        '$579',
         'Fly through America\'s most iconic skyline at eye level with breathtaking skyscrapers along the Hudson River. See the Statue of Liberty, the Empire State Building, and Central Park from a perspective that will leave you speechless.',
         '<svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>',
         JSON.stringify(['~1.5 hours', 'Manhattan skyline', 'A flight you\'ll never forget']),
         0,
-        4
+        4,
+        0 // hidden: see HIDDEN_TOURS
       ],
       [
         'city-lights-night-tour',
         'City Lights Night Tour',
-        '$680',
+        '$699',
         'The most spectacular flight you and your loved ones will ever experience. Cruise down the Hudson River through the glittering Manhattan skyline, then sweep out over the East River — all under the magic of city lights after dark.',
         '<svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>',
         JSON.stringify(['~1.5 hours', 'Night flight over NYC', 'Unforgettable date night']),
         1,
-        5
+        5,
+        0 // hidden: see HIDDEN_TOURS
       ]
     ];
 
@@ -1312,6 +1366,7 @@ export function initializeDatabase(): void {
       }
     });
     insertMany();
+    db.prepare('UPDATE experiences SET booking_url = ? WHERE slug = ?').run(CIRRUS_DISCOVERY.bookingUrl, CIRRUS_DISCOVERY.slug);
     console.log('✅ Experiences seeded with hardcoded content');
   }
 
@@ -1327,7 +1382,7 @@ export function initializeDatabase(): void {
     `).run(
       'simulator-intro',
       'Redbird MCX Simulator',
-      '$200/hour',
+      '$199',
       'Step into our full-motion, wrap-around Redbird MCX and experience an immersive flight lesson in an FAA-certified Advanced Aviation Training Device.',
       null,
       JSON.stringify(['Full-motion Redbird MCX', 'FAA-certified AATD', 'No experience required']),
@@ -1507,7 +1562,7 @@ export function initializeDatabase(): void {
       ['maintenance', 'Aircraft Maintenance — Darcy Aviation', 'FAA-certified A&P/IA mechanics. Annuals, 100-hour inspections, engine overhauls at KDXR Danbury CT.'],
       ['contact', 'Contact Us — Darcy Aviation', 'Get in touch with Darcy Aviation — call (203) 617-0645, email admin@darcyaviation.com, or visit us at 1 Wallingford Rd, Danbury, CT 06810.'],
       ['faq', 'FAQ — Darcy Aviation', 'Frequently asked questions about flight training, costs, scheduling, and aircraft maintenance at Darcy Aviation in Danbury, CT.'],
-      ['experiences', 'Scenic Tours & Flying Experiences — Darcy Aviation', 'Discovery flights, Candlewood Lake, West Point, NYC Skyline, and City Lights night tours from Danbury CT.'],
+      ['experiences', 'Scenic Tours & Flying Experiences — Darcy Aviation', EXPERIENCES_META_DESCRIPTION],
       ['book', 'Book Now — Darcy Aviation', 'Book a discovery flight, scenic tour, or start your flight training at Darcy Aviation, KDXR Danbury CT.'],
       ['sop', 'Standard Operating Procedures — Darcy Aviation', 'Darcy Aviation standard operating procedures, safety policies, weather minimums, dispatch procedures, and student pilot requirements.'],
     ];
@@ -1588,6 +1643,61 @@ export function initializeDatabase(): void {
     );
   });
   runMigrations();
+
+  // One-time data changes. Each runs once per database (recorded in data_migrations), so
+  // anything switched back on later in the CMS stays that way across restarts.
+  db.exec('CREATE TABLE IF NOT EXISTS data_migrations (name TEXT PRIMARY KEY, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP)');
+  const runOnce = (name: string, change: () => void) => {
+    if (db.prepare('SELECT 1 FROM data_migrations WHERE name = ?').get(name)) return;
+    db.transaction(() => {
+      change();
+      db.prepare('INSERT INTO data_migrations (name) VALUES (?)').run(name);
+    })();
+    console.log('✅ Data migration applied: ' + name);
+  };
+
+  // Dec 2026: the West Point, NYC Skyline and City Lights tours come off the site. They are
+  // hidden, not deleted, so they can be switched back on under Admin → Experiences. The home
+  // page's third tile becomes the Discovery Flight with Candlewood Lake photos, unless that
+  // tile was already renamed in the CMS.
+  runOnce('2026-12-discovery-tile-hide-tours', () => {
+    const hide = db.prepare('UPDATE experiences SET is_active = 0, updated_at = CURRENT_TIMESTAMP WHERE slug = ?');
+    for (const slug of HIDDEN_TOURS) hide.run(slug);
+    db.prepare(
+      "UPDATE service_tiles SET title = ?, description = ?, link = ?, images = ?, updated_at = CURRENT_TIMESTAMP WHERE title = 'Scenic Tours'",
+    ).run('Discovery Flight', DISCOVERY_TILE_DESCRIPTION, '/training/discovery', JSON.stringify(DISCOVERY_TILE_IMAGES));
+    migrateContent.run(
+      EXPERIENCES_SUBHEADLINE,
+      'experiences',
+      'subheadline',
+      'From your first discovery flight to a breathtaking night tour over the Manhattan skyline — five unique flying experiences for every occasion.',
+    );
+    db.prepare('UPDATE pages_meta SET description = ?, updated_at = CURRENT_TIMESTAMP WHERE page_slug = ? AND description = ?').run(
+      EXPERIENCES_META_DESCRIPTION,
+      'experiences',
+      'Discovery flights, Candlewood Lake, West Point, NYC Skyline, and City Lights night tours from Danbury CT.',
+    );
+  });
+
+  // Dec 2026: carry what Brent set in the live CMS (new prices on Nov 3, the Cirrus Discovery
+  // Flight on Oct 21) into databases that still hold the older defaults. A price someone has
+  // edited since is left alone.
+  runOnce('2026-12-live-prices-cirrus-discovery', () => {
+    const reprice = db.prepare('UPDATE experiences SET price = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ? AND price = ?');
+    for (const [slug, oldPrice, newPrice] of LIVE_PRICE_UPDATES) reprice.run(newPrice, slug, oldPrice);
+    if (!db.prepare('SELECT 1 FROM experiences WHERE slug = ?').get(CIRRUS_DISCOVERY.slug)) {
+      db.prepare(
+        'INSERT INTO experiences (slug, title, price, description, icon_svg, highlights, booking_url, featured, sort_order, is_active) VALUES (?, ?, ?, ?, NULL, ?, ?, 1, 3, 1)',
+      ).run(
+        CIRRUS_DISCOVERY.slug,
+        CIRRUS_DISCOVERY.title,
+        CIRRUS_DISCOVERY.price,
+        CIRRUS_DISCOVERY.description,
+        JSON.stringify(CIRRUS_DISCOVERY.highlights),
+        CIRRUS_DISCOVERY.bookingUrl,
+      );
+    }
+  });
 
   // Fold any recovered WAL pages into the main database file after startup.
   // This keeps the durable state self-contained instead of allowing months of

@@ -75,30 +75,6 @@ const fallbackExperiences = [
     featured: false,
   },
   {
-    slug: 'west-point-hudson-river-tour',
-    title: 'West Point & Hudson River Tour',
-    price: '$379',
-    description: 'Fly over the storied grounds of the West Point Military Academy, then navigate your way down the legendary Hudson River. A stunning blend of American history and natural beauty from an altitude most only dream of.',
-    highlights: ['~1 hour', 'West Point flyover', 'Hudson River corridor'],
-    featured: false,
-  },
-  {
-    slug: 'nyc-skyline-tour',
-    title: 'NYC Skyline Tour',
-    price: '$550',
-    description: 'Fly through America\'s most iconic skyline at eye level with breathtaking skyscrapers along the Hudson River. See the Statue of Liberty, the Empire State Building, and Central Park from a perspective that will leave you speechless.',
-    highlights: ['~1.5 hours', 'Manhattan skyline', 'A flight you\'ll never forget'],
-    featured: false,
-  },
-  {
-    slug: 'city-lights-night-tour',
-    title: 'City Lights Night Tour',
-    price: '$680',
-    description: 'The most spectacular flight you and your loved ones will ever experience. Cruise down the Hudson River through the glittering Manhattan skyline, then sweep out over the East River — all under the magic of city lights after dark.',
-    highlights: ['~1.5 hours', 'Night flight over NYC', 'Unforgettable date night'],
-    featured: true,
-  },
-  {
     slug: 'simulator-intro',
     title: 'Redbird MCX Simulator',
     price: '$200/hour',
@@ -135,7 +111,7 @@ function ExperiencesPage() {
     <div className="pt-24">
       <SEOHead
         title="Book an Experience"
-        description="Book scenic airplane rides and flying experiences in Connecticut — Discovery flights, Candlewood Lake tours, NYC Skyline tours, City Lights night tours, and full-motion Redbird MCX simulator sessions for $200 per hour."
+        description="Book scenic airplane rides and flying experiences in Connecticut — Discovery flights, Candlewood Lake tours, and full-motion Redbird MCX simulator sessions for $200 per hour."
         path="/experiences"
       />
       {/* Hero */}
@@ -149,7 +125,7 @@ function ExperiencesPage() {
             </span>
           </h1>
           <p className="section-subtitle">
-            From your first time at the controls to a full-motion simulator session or a nighttime flight through the Manhattan skyline —{' '}
+            From your first time at the controls to a scenic flight over Candlewood Lake or a full-motion simulator session —{' '}
             choose your adventure and make memories that last a lifetime.
           </p>
         </div>

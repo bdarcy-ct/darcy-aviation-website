@@ -15,6 +15,7 @@ import {
   findInstructors,
   findMaintenance,
   findProgram,
+  findRetiredExperience,
   getSnapshot,
 } from './site';
 import {
@@ -264,6 +265,23 @@ function linkCard(title: string, body: string, href: string, label: string): Age
 
 const expBySlug = (snap: SiteSnapshot, slug?: string): Experience | undefined => snap.experiences.find((e) => e.slug === slug);
 const progBySlug = (snap: SiteSnapshot, slug?: string): Program | undefined => snap.programs.find((p) => p.slug === slug);
+
+/** Suggestion chips naming flights on sale right now, never one switched off in the CMS. */
+function tourChips(snap: SiteSnapshot, n: number): string[] {
+  const order = ['nyc-skyline-tour', 'city-lights-night-tour', 'candlewood-lake-tour', 'west-point-hudson-river-tour', 'discovery-flight'];
+  const rank = (slug: string) => (order.indexOf(slug) < 0 ? order.length : order.indexOf(slug));
+  return snap.experiences
+    .slice()
+    .sort((a, b) => rank(a.slug) - rank(b.slug))
+    .slice(0, n)
+    .map((x) => x.title);
+}
+
+/** One sentence for when someone asks for a flight Darcy has taken off sale; empty otherwise. */
+function retiredNote(snap: SiteSnapshot, raw: string): string {
+  const name = findRetiredExperience(snap, raw);
+  return name ? 'Darcy isn’t offering the **' + name + '** right now. ' : '';
+}
 
 function sopChunks(ctx: Ctx, query: string, n: number): SopChunk[] {
   return search(query, { kinds: ['sop'], limit: n })
@@ -645,10 +663,11 @@ function giftHandler(ctx: Ctx): Out {
   return {
     intent: 'gift',
     reply:
+      (e ? '' : retiredNote(ctx.snap, ctx.raw)) +
       'Gift cards are sold online through Flight Circle, Darcy’s booking system — great for birthdays, holidays and anniversaries.' +
       (e ? ' You can also buy the **' + e.title + '** (' + e.price + ') directly as a gift.' : featured ? ' The **' + featured.title + '** (' + featured.price + ') is the most popular gift.' : ''),
     cards,
-    suggestions: ['NYC Skyline Tour', 'City Lights Night Tour', 'Weather at Danbury'],
+    suggestions: [...tourChips(ctx.snap, 2), 'Weather at Danbury'],
     state: { lastKind: 'gift', lastId: featured ? featured.slug : undefined },
   };
 }
@@ -705,16 +724,20 @@ function bookingHandler(ctx: Ctx): Out {
   const trainingWords = /\b(training|lessons?|learn|license|licence|private pilot|instrument|commercial|multi)\b/.test(t);
   if (e && !(trainingWords && p && p.slug !== 'discovery' && p.slug !== 'simulator')) return bookExperience(ctx, e);
   if (p || trainingWords || /\b(start|get started)\b/.test(t)) return trainingStart(ctx, p || undefined);
-  if (state.lastKind === 'experience' && state.lastId) {
-    const last = expBySlug(snap, state.lastId);
-    if (last) return bookExperience(ctx, last);
+  // Asked for a flight that is off sale: say so and show the menu instead of booking the last thing discussed
+  const gone = retiredNote(snap, raw);
+  if (!gone) {
+    if (state.lastKind === 'experience' && state.lastId) {
+      const last = expBySlug(snap, state.lastId);
+      if (last) return bookExperience(ctx, last);
+    }
+    if (state.lastKind === 'program') return trainingStart(ctx, progBySlug(snap, state.lastId));
+    if (state.lastKind === 'maintenance') return maintenanceContact(ctx);
   }
-  if (state.lastKind === 'program') return trainingStart(ctx, progBySlug(snap, state.lastId));
-  if (state.lastKind === 'maintenance') return maintenanceContact(ctx);
   return {
     intent: 'book-menu',
     reply:
-      'What would you like to book?\n' +
+      (gone ? gone + 'Here’s what you can book:\n' : 'What would you like to book?\n') +
       snap.experiences.map((x) => '- **' + x.title + '** — ' + x.price).join('\n') +
       '\n- **Gift card** — for any of the above\n- **Flight training** — starts with a Discovery Flight\nTell me which one and I’ll pull up the checkout.',
     cards: snap.experiences.slice(0, 3).map((x) => experienceCard(x, snap, true)),
@@ -785,6 +808,7 @@ function priceHandler(ctx: Ctx): Out {
   return {
     intent: 'price',
     reply:
+      retiredNote(snap, raw) +
       'Here are Darcy’s published prices:\n' +
       snap.experiences.map((x) => '- **' + x.title + '** — ' + x.price).join('\n') +
       (f ? '\n\n**Flight training:** ' + f : '') +
@@ -820,12 +844,18 @@ function experienceHandler(ctx: Ctx): Out {
   const e = findExperience(snap, raw);
   if (e) return experienceDetail(ctx, e);
   let list = snap.experiences.slice();
-  let intro = 'Darcy’s flight experiences — no experience needed for any of them:';
-  if (/\b(date night|anniversary|proposal|propose|romantic|valentine)\b/.test(t)) {
-    const order = ['city-lights-night-tour', 'nyc-skyline-tour'];
+  const gone = retiredNote(snap, raw);
+  let intro = gone ? gone + 'Here’s what you can book — no experience needed for any of them:' : 'Darcy’s flight experiences — no experience needed for any of them:';
+  const order = ['city-lights-night-tour', 'nyc-skyline-tour'];
+  const showstoppers = order.map((slug) => expBySlug(snap, slug)).filter((x): x is Experience => !!x);
+  if (!gone && showstoppers.length && /\b(date night|anniversary|proposal|propose|romantic|valentine)\b/.test(t)) {
     list.sort((a, b) => (order.indexOf(b.slug) >= 0 ? 1 : 0) - (order.indexOf(a.slug) >= 0 ? 1 : 0));
-    intro = 'For a special occasion, the **City Lights Night Tour** and the **NYC Skyline Tour** are the showstoppers. Everything Darcy offers:';
-  } else if (/\b(kids?|family|families|children|son|daughter)\b/.test(t)) {
+    intro =
+      'For a special occasion, the ' +
+      showstoppers.map((x) => '**' + x.title + '**').join(' and the ') +
+      (showstoppers.length > 1 ? ' are the showstoppers.' : ' is the showstopper.') +
+      ' Everything Darcy offers:';
+  } else if (!gone && expBySlug(snap, 'candlewood-lake-tour') && /\b(kids?|family|families|children|son|daughter)\b/.test(t)) {
     intro = 'For families, the **Candlewood Lake Tour** is a favorite. Everything Darcy offers:';
   }
   return {
@@ -1426,7 +1456,7 @@ async function curatedHandler(ctx: Ctx): Promise<Out | null> {
       'Darcy’s airplanes are mostly ' + maxSeats + '-seaters (the C-152 has 2 seats), so with the pilot there’s room for up to **' + (maxSeats - 1) + ' passengers** — how many can go depends on everyone’s weight and the fuel needed. ' +
         (ride ? 'For ' + (exp ? 'the **' + exp.title + '**' : 'a flight experience') + ', tell the team how many are coming and their approximate weights when you book, and they’ll confirm — ' : 'Ask the team — ') +
         call + '.',
-      { cards: exp ? [experienceCard(exp, snap)] : [contactCard(snap)], suggestions: ['Is there a weight limit?', 'Book a Discovery Flight', 'NYC Skyline Tour'], state: exp ? { lastKind: 'experience', lastId: exp.slug, pending: 'book:' + exp.slug } : {} },
+      { cards: exp ? [experienceCard(exp, snap)] : [contactCard(snap)], suggestions: ['Is there a weight limit?', 'Book a Discovery Flight', ...tourChips(snap, 1)], state: exp ? { lastKind: 'experience', lastId: exp.slug, pending: 'book:' + exp.slug } : {} },
     );
   }
 
@@ -1506,10 +1536,18 @@ async function curatedHandler(ctx: Ctx): Promise<Out | null> {
 
   // --- not offered ---
   if (/\b(helicopters?|choppers?|rotorcraft)\b/.test(t)) {
-    return out('not-offered', 'Darcy flies airplanes, not helicopters — but the airplane tours give you the same views:\n' + snap.experiences.filter((x) => /tour/i.test(x.title)).map((x) => '- **' + x.title + '** — ' + x.price).join('\n'), {
-      cards: snap.experiences.filter((x) => /nyc|city/i.test(x.slug)).slice(0, 2).map((x) => experienceCard(x, snap)),
-      suggestions: ['NYC Skyline Tour', 'City Lights Night Tour', 'Gift card'],
-    });
+    const tours = snap.experiences.filter((x) => /tour/i.test(x.title));
+    const city = tours.filter((x) => /nyc|city/i.test(x.slug));
+    const shown = (city.length ? city : tours.length ? tours : snap.experiences).slice(0, 2);
+    return out(
+      'not-offered',
+      'Darcy flies airplanes, not helicopters' +
+        (tours.length ? ' — but the airplane tours give you the same views:\n' + tours.map((x) => '- **' + x.title + '** — ' + x.price).join('\n') : '. Here’s what you can book instead:\n' + snap.experiences.map((x) => '- **' + x.title + '** — ' + x.price).join('\n')),
+      {
+        cards: shown.map((x) => experienceCard(x, snap)),
+        suggestions: [...shown.map((x) => x.title), 'Gift card'],
+      },
+    );
   }
   if (/\b(drones?|part 107|uas|quadcopters?|remote pilot)\b/.test(t)) {
     return out(
@@ -1551,10 +1589,12 @@ async function curatedHandler(ctx: Ctx): Promise<Out | null> {
 
   // --- airports, owner, visiting ---
   if (/\b(fly|flying|land|landing|go) (in)?to (jfk|kennedy|lga|la ?guardia|newark|ewr|teterboro|teb|big airports?|major airports?)\b|\bfly into class (b|bravo)\b/.test(t)) {
+    const nycTours = snap.experiences.filter((x) => /nyc/i.test(x.slug));
     return out(
       'big-airports',
-      'A private pilot *can* fly into a big Class B airport like JFK, LaGuardia or Newark with an ATC clearance, but it’s rarely practical — heavy airline traffic, delays and high fees — and student pilots can’t solo there at all. Darcy’s **NYC tours** give you the best part: down the Hudson River past the skyline, without the airline traffic.',
-      { cards: snap.experiences.filter((x) => /nyc/i.test(x.slug)).map((x) => experienceCard(x, snap)), suggestions: ['What is class B airspace?', 'NYC Skyline Tour', 'Airspace entry requirements'] },
+      'A private pilot *can* fly into a big Class B airport like JFK, LaGuardia or Newark with an ATC clearance, but it’s rarely practical — heavy airline traffic, delays and high fees — and student pilots can’t solo there at all.' +
+        (nycTours.length ? ' Darcy’s **NYC tours** give you the best part: down the Hudson River past the skyline, without the airline traffic.' : ''),
+      { cards: nycTours.map((x) => experienceCard(x, snap)), suggestions: ['What is class B airspace?', ...nycTours.slice(0, 1).map((x) => x.title), 'Airspace entry requirements'] },
     );
   }
   if (/\b(owner|owns|founder|founded (by|darcy)|who runs|in charge|boss|chief pilot|chief instructor|head instructor|director)\b/.test(t)) {
@@ -1653,7 +1693,7 @@ async function curatedHandler(ctx: Ctx): Promise<Out | null> {
     return out(
       'photos',
       'Yes, bring your phone — the views are half the fun! Keep a good grip (a wrist strap helps), since loose items in the cockpit are a hazard, and check with your pilot before mounting a camera.',
-      { suggestions: ['NYC Skyline Tour', 'Best time to fly', 'Book a Discovery Flight'] },
+      { suggestions: [...tourChips(snap, 1), 'Best time to fly', 'Book a Discovery Flight'] },
     );
   }
   return null;

@@ -114,7 +114,7 @@ export const TOOLS: DarcyTool[] = [
     description:
       'Chat with Darcy Copilot, Darcy Aviation’s assistant, in plain English: bookings, prices, training, fleet, instructors, maintenance, live weather, FARs and the school SOP. Returns the reply plus booking links and other cards. Pass back the returned state to keep context for follow-ups such as "yes, book it".',
     params: {
-      message: { type: 'string', description: 'What the person asked, e.g. "How much is the NYC skyline tour?"' },
+      message: { type: 'string', description: 'What the person asked, e.g. "How much is the Discovery Flight?"' },
       state: { type: 'string', description: 'The "state" JSON returned by the previous call, to continue the same conversation.', optional: true },
     },
     openWorld: true,
@@ -175,7 +175,7 @@ export const TOOLS: DarcyTool[] = [
   {
     name: 'list_experiences',
     title: 'Flight experiences and prices',
-    description: 'All bookable flight experiences (Discovery Flight, scenic tours, NYC skyline and night tours, simulator) with prices, highlights and their Flight Circle booking links.',
+    description: 'All flight experiences on sale right now (such as the Discovery Flight, scenic tours and the simulator) with prices, highlights and their Flight Circle booking links.',
     params: {},
     openWorld: false,
     ai: true,
@@ -192,8 +192,8 @@ export const TOOLS: DarcyTool[] = [
     name: 'get_booking_link',
     title: 'Get a booking link',
     description:
-      'Returns the exact checkout link for what the person wants to book: a flight experience ("Discovery Flight", "NYC tour", "night tour", "simulator"), "gift card", "training" (starts with a Discovery Flight) or "maintenance" (phone/email). The person completes the booking on Flight Circle; nothing is booked by this tool.',
-    params: { item: { type: 'string', description: 'What to book, in the person’s words or a slug, e.g. "discovery flight", "west point tour", "gift card", "training".' } },
+      'Returns the exact checkout link for what the person wants to book: a flight experience on sale ("Discovery Flight", "Candlewood Lake tour", "simulator"), "gift card", "training" (starts with a Discovery Flight) or "maintenance" (phone/email). The person completes the booking on Flight Circle; nothing is booked by this tool.',
+    params: { item: { type: 'string', description: 'What to book, in the person’s words or a slug, e.g. "discovery flight", "candlewood lake tour", "gift card", "training".' } },
     openWorld: false,
     ai: true,
     run: async (args, ctx) => {
