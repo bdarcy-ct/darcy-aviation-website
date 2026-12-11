@@ -318,7 +318,7 @@ export const TOPICS: Topic[] = [
     keywords: ['night flying', 'fly at night', 'flying at night', 'night flight', 'night vision', 'night illusions'],
     body: L(
       'Private pilot training includes **3 hours of night flight training** with 10 takeoffs and full-stop landings. Your eyes take about 30 minutes to fully adapt to the dark, so keep the cockpit lights dim and scan off-center to spot things.',
-      'Watch for illusions (featureless terrain, sloping runways) and keep extra margins for weather and fuel. Darcy’s City Lights tour shows off night flying over Manhattan.',
+      'Watch for illusions (featureless terrain, sloping runways) and keep extra margins for weather and fuel.',
     ),
     related: ['spatial-disorientation'],
   },
@@ -327,9 +327,8 @@ export const TOPICS: Topic[] = [
     title: 'Flying the Hudson River',
     keywords: ['hudson river corridor', 'hudson corridor', 'sfra', 'special flight rules area', 'fly over manhattan', 'fly over new york', 'fly over nyc', 'flying over nyc', 'flying over manhattan', 'statue of liberty flight', 'can you fly over nyc', 'is it safe to fly over nyc'],
     body: L(
-      'Darcy’s NYC tours fly the **Hudson River corridor** under the FAA’s New York Special Flight Rules Area (14 CFR Part 93, Subpart W). It has its own procedures for altitudes, speeds, lights and radio calls. Your Darcy pilot handles all of it — you get the skyline at eye level.',
+      'Flights along the **Hudson River corridor** past Manhattan come under the FAA’s New York Special Flight Rules Area (14 CFR Part 93, Subpart W). It has its own procedures for altitudes, speeds, lights and radio calls.',
     ),
-    link: { label: 'NYC tours', href: '/experiences' },
   },
   {
     id: 'landing',
@@ -381,7 +380,7 @@ export const TOPICS: Topic[] = [
     keywords: ['best time to fly', 'best time of day to fly', 'best time of day', 'best time for a flight', 'best time for my flight', 'smoothest air', 'bumpy', 'turbulence', 'is it bumpy'],
     body: L(
       '**Mornings and early evenings** usually have the smoothest air and the lightest winds. Midday sun heats the ground and stirs up bumps (thermals), especially in summer.',
-      'For scenic tours, a clear day with good visibility is best — and evening for the City Lights Night Tour.',
+      'For scenic flights, a clear day with good visibility is best.',
     ),
     related: ['flight-categories'],
   },
