@@ -178,6 +178,15 @@ const CIRRUS_DISCOVERY = {
 // The Candlewood Lake flight's heading on the site (renamed from "Candlewood Lake Tour", Dec 2026).
 const CANDLEWOOD_TITLE = 'Candlewood Lake Discovery Flight';
 
+// Home page's maintenance tile: photos from Darcy's own shop (Dec 2026), replacing the earlier maint-N.jpg set.
+const MAINTENANCE_TILE_IMAGES = [
+  '/images/maintenance/shop-1.jpg',
+  '/images/maintenance/shop-2.jpg',
+  '/images/maintenance/shop-3.jpg',
+  '/images/maintenance/shop-4.jpg',
+  '/images/maintenance/shop-5.jpg',
+];
+
 const EXPERIENCES_SUBHEADLINE =
   'From your first discovery flight to a scenic tour over Candlewood Lake — flying experiences for every occasion.';
 const EXPERIENCES_META_DESCRIPTION = 'Discovery flights, Candlewood Lake tours and full-motion simulator sessions from Danbury CT.';
@@ -642,7 +651,7 @@ export function initializeDatabase(): void {
         'FAA-certified A&P/IA mechanics. Annuals, 100-hour inspections, engine overhauls, and custom needs tailored to your aircraft.',
         '/maintenance',
         '<svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>',
-        JSON.stringify(['/images/maintenance/maint-1.jpg', '/images/maintenance/maint-2.jpg', '/images/maintenance/maint-3.jpg', '/images/maintenance/maint-4.jpg', '/images/maintenance/maint-5.jpg']),
+        JSON.stringify(MAINTENANCE_TILE_IMAGES),
         2
       ],
       [
@@ -1705,6 +1714,24 @@ export function initializeDatabase(): void {
   // Dec 2026: the Candlewood Lake Tour is now headed "Candlewood Lake Discovery Flight" (unless it was retitled in the CMS).
   runOnce('2026-12-candlewood-discovery-flight-title', () => {
     db.prepare("UPDATE experiences SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = 'candlewood-lake-tour' AND title = 'Candlewood Lake Tour'").run(CANDLEWOOD_TITLE);
+  });
+
+  // Dec 2026: the maintenance tile shows the new shop photos. A tile whose photos were changed in the
+  // CMS (anything other than the original maint-N.jpg set) is left alone.
+  runOnce('2026-12-maintenance-tile-shop-photos', () => {
+    const tiles = db.prepare("SELECT id, images FROM service_tiles WHERE link = '/maintenance'").all() as { id: number; images: string | null }[];
+    for (const tile of tiles) {
+      let current: unknown = [];
+      try {
+        current = JSON.parse(tile.images || '[]');
+      } catch {
+        continue;
+      }
+      const untouched = Array.isArray(current) && current.length > 0 && current.every((src) => /^\/images\/maintenance\/maint-\d+\.jpg$/.test(String(src)));
+      if (untouched) {
+        db.prepare('UPDATE service_tiles SET images = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(JSON.stringify(MAINTENANCE_TILE_IMAGES), tile.id);
+      }
+    }
   });
 
   // Fold any recovered WAL pages into the main database file after startup.
