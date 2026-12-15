@@ -2,20 +2,39 @@ import { DISCOVERY_OFFER } from './season';
 // Where each reindeer stands in the drawing, back to front. The last one leads, and has the red nose.
 const TEAM = [478, 524, 570, 616];
 
-/** One reindeer in flying gallop, facing right, drawn in a 50 × 46 box. */
+/**
+ * One leg, hanging from its hip or shoulder at (x, y): an upper leg that swings there and a lower leg
+ * that folds at the knee. Both pivot at their own origin, which is why each sits in a translated group.
+ */
+function Leg({ x, y, pair, far, delay }: { x: number; y: number; pair: 'front' | 'back'; far?: boolean; delay: number }) {
+  const beat = { animationDelay: delay + 's' };
+  const coat = far ? '#5c391f' : '#6f4526';
+  return (
+    <g transform={'translate(' + x + ' ' + y + ')'}>
+      <g className={'reindeer-leg reindeer-leg-' + pair} style={beat}>
+        <path d="M0 0V6.5" stroke={coat} strokeWidth={far ? 2.2 : 2.6} strokeLinecap="round" />
+        <g transform="translate(0 6.5)">
+          <g className={'reindeer-shin reindeer-shin-' + pair} style={beat}>
+            <path d="M0 0V6" stroke={coat} strokeWidth={far ? 1.9 : 2.2} strokeLinecap="round" />
+            <path d="M0 5.1V6.4" stroke="#2a1c12" strokeWidth="2.8" strokeLinecap="round" />
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** One reindeer at a gallop, facing right, drawn in a 50 × 46 box. `delay` puts it a beat behind the one in front. */
 function Reindeer({ x, lead, delay }: { x: number; lead: boolean; delay: number }) {
   const stagger = { animationDelay: delay + 's' };
   return (
     <g transform={'translate(' + x + ' 2)'}>
       <g className="reindeer" style={stagger}>
-        <g className="reindeer-legs-back" style={stagger}>
-          <path d="M13 34.5L6.5 42M15.5 35.5L11 44.5" stroke="#6f4526" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-          <path d="M7.3 41.1L6.2 42.4M11.4 43.6L10.8 45" stroke="#2a1c12" strokeWidth="2.8" strokeLinecap="round" />
-        </g>
-        <g className="reindeer-legs-front" style={stagger}>
-          <path d="M31 34L37.5 41.5M28.5 35L32.5 44" stroke="#6f4526" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-          <path d="M36.8 40.7L37.9 42M32.1 43.1L32.7 44.5" stroke="#2a1c12" strokeWidth="2.8" strokeLinecap="round" />
-        </g>
+        {/* Far-side legs run a touch behind the near ones, so the four never move as two blocks */}
+        <Leg x={14.5} y={32} pair="back" far delay={delay - 0.07} />
+        <Leg x={28.5} y={32} pair="front" far delay={delay - 0.07} />
+        <Leg x={12.5} y={32.5} pair="back" delay={delay} />
+        <Leg x={30.5} y={32.5} pair="front" delay={delay} />
         {/* Tail, body, belly */}
         <path d="M8.6 26.6c-2.6-1.6-4.2-.4-4.3 1.4 1.6.8 3.6.5 4.7-.4z" fill="#f4ead9" />
         <ellipse cx="22" cy="30" rx="13.5" ry="6.8" fill="#8a5a33" />
@@ -132,7 +151,7 @@ export default function BannerPlane({ text = 'GIVE THE GIFT OF FLIGHT', offer = 
 
         {/* The reindeer team, pulling */}
         {TEAM.map((x, i) => (
-          <Reindeer key={x} x={x} lead={i === TEAM.length - 1} delay={-0.16 * i} />
+          <Reindeer key={x} x={x} lead={i === TEAM.length - 1} delay={-0.15 * i} />
         ))}
       </svg>
     </div>

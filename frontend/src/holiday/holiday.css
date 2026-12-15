@@ -266,24 +266,40 @@
   0%, 100% { transform: skewY(-0.7deg); }
   50% { transform: skewY(0.9deg); }
 }
-/* Each reindeer bounds along a beat behind the one in front; legs stretch out and gather in */
+/* The gallop. Each reindeer runs a beat behind the one in front. In one stride the legs reach out
+   (front pair forward, hind pair trailing), then gather under the body with knees folded; the body
+   rises, dips and rocks with it. Legs pivot at their own origin (see Leg in BannerPlane.tsx). */
 .reindeer {
-  animation: reindeerBound 0.64s ease-in-out infinite;
+  transform-origin: 22px 30px;
+  animation: reindeerBound 0.6s ease-in-out infinite;
 }
 @keyframes reindeerBound {
-  0%, 100% { transform: translateY(1.2px); }
-  50% { transform: translateY(-1.6px); }
+  0%, 100% { transform: translateY(-1.7px) rotate(-3deg); }
+  50% { transform: translateY(1.5px) rotate(2.5deg); }
 }
-.reindeer-legs-front,
-.reindeer-legs-back {
-  transform-box: fill-box;
-  animation: reindeerReach 0.64s ease-in-out infinite;
+.reindeer-leg,
+.reindeer-shin {
+  transform-origin: 0 0;
 }
-.reindeer-legs-front { transform-origin: 15% 0%; --reach: -15deg; --gather: 20deg; }
-.reindeer-legs-back { transform-origin: 85% 0%; --reach: 15deg; --gather: -20deg; }
-@keyframes reindeerReach {
-  0%, 100% { transform: rotate(var(--reach)); }
-  50% { transform: rotate(var(--gather)); }
+.reindeer-leg-front { animation: reindeerFrontLeg 0.6s ease-in-out infinite; }
+.reindeer-shin-front { animation: reindeerFrontShin 0.6s ease-in-out infinite; }
+.reindeer-leg-back { animation: reindeerBackLeg 0.6s ease-in-out infinite; }
+.reindeer-shin-back { animation: reindeerBackShin 0.6s ease-in-out infinite; }
+@keyframes reindeerFrontLeg {
+  0%, 100% { transform: rotate(-60deg); }
+  50% { transform: rotate(30deg); }
+}
+@keyframes reindeerFrontShin {
+  0%, 100% { transform: rotate(8deg); }
+  50% { transform: rotate(72deg); }
+}
+@keyframes reindeerBackLeg {
+  0%, 100% { transform: rotate(58deg); }
+  50% { transform: rotate(-40deg); }
+}
+@keyframes reindeerBackShin {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(64deg); }
 }
 .reindeer-glow {
   opacity: 0.4;
@@ -294,16 +310,20 @@
   50% { opacity: 0.6; }
 }
 /* Reduced motion (index.css cuts every animation short there): the team still makes its slow pass
-   across the hero, but nothing gallops, flaps or pulses. */
+   across the hero and the reindeer still gallop, since a still team reads as broken. The banner's
+   flapping and the nose's pulsing stay off. */
 @media (prefers-reduced-motion: reduce) {
   .banner-plane {
     animation-duration: 46s !important;
     animation-iteration-count: infinite !important;
   }
-  .banner-cloth,
   .reindeer,
-  .reindeer-legs-front,
-  .reindeer-legs-back,
+  .reindeer-leg,
+  .reindeer-shin {
+    animation-duration: 0.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .banner-cloth,
   .reindeer-glow {
     animation: none;
   }
