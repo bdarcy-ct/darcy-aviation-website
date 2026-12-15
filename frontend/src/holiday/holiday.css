@@ -120,7 +120,7 @@
   50% { opacity: 0.35; }
 }
 
-/* A plane towing a banner across the hero */
+/* Four reindeer pulling a plane that tows a banner across the hero */
 .banner-plane {
   position: absolute;
   left: 0;
@@ -128,7 +128,7 @@
   z-index: 5;
   pointer-events: none;
   will-change: transform;
-  animation: bannerFly 40s linear 1.5s infinite backwards;
+  animation: bannerFly 46s linear 1.5s infinite backwards;
 }
 @media (min-width: 640px) {
   .banner-plane { top: 106px; }
@@ -148,6 +148,48 @@
 @keyframes bannerWave {
   0%, 100% { transform: skewY(-1.4deg); }
   50% { transform: skewY(1.8deg); }
+}
+/* Each reindeer bounds along a beat behind the one in front; legs stretch out and gather in */
+.reindeer {
+  animation: reindeerBound 0.64s ease-in-out infinite;
+}
+@keyframes reindeerBound {
+  0%, 100% { transform: translateY(1.2px); }
+  50% { transform: translateY(-1.6px); }
+}
+.reindeer-legs-front,
+.reindeer-legs-back {
+  transform-box: fill-box;
+  animation: reindeerReach 0.64s ease-in-out infinite;
+}
+.reindeer-legs-front { transform-origin: 15% 0%; --reach: -15deg; --gather: 20deg; }
+.reindeer-legs-back { transform-origin: 85% 0%; --reach: 15deg; --gather: -20deg; }
+@keyframes reindeerReach {
+  0%, 100% { transform: rotate(var(--reach)); }
+  50% { transform: rotate(var(--gather)); }
+}
+.reindeer-glow {
+  opacity: 0.4;
+  animation: reindeerGlow 1.6s ease-in-out infinite;
+}
+@keyframes reindeerGlow {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.6; }
+}
+/* Reduced motion: the team holds still near the right of the hero instead of flying past */
+@media (prefers-reduced-motion: reduce) {
+  .banner-plane {
+    animation: none;
+    left: auto;
+    right: 4%;
+  }
+  .banner-cloth,
+  .reindeer,
+  .reindeer-legs-front,
+  .reindeer-legs-back,
+  .reindeer-glow {
+    animation: none;
+  }
 }
 
 /* The gift section */

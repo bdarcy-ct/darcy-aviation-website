@@ -1,8 +1,56 @@
-/** A small high-wing trainer towing a red banner across the hero. Decorative only. */
+// Where each reindeer stands in the drawing, back to front. The last one leads, and has the red nose.
+const TEAM = [478, 524, 570, 616];
+
+/** One reindeer in flying gallop, facing right, drawn in a 50 × 46 box. */
+function Reindeer({ x, lead, delay }: { x: number; lead: boolean; delay: number }) {
+  const stagger = { animationDelay: delay + 's' };
+  return (
+    <g transform={'translate(' + x + ' 2)'}>
+      <g className="reindeer" style={stagger}>
+        <g className="reindeer-legs-back" style={stagger}>
+          <path d="M13 34.5L6.5 42M15.5 35.5L11 44.5" stroke="#6f4526" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+          <path d="M7.3 41.1L6.2 42.4M11.4 43.6L10.8 45" stroke="#2a1c12" strokeWidth="2.8" strokeLinecap="round" />
+        </g>
+        <g className="reindeer-legs-front" style={stagger}>
+          <path d="M31 34L37.5 41.5M28.5 35L32.5 44" stroke="#6f4526" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+          <path d="M36.8 40.7L37.9 42M32.1 43.1L32.7 44.5" stroke="#2a1c12" strokeWidth="2.8" strokeLinecap="round" />
+        </g>
+        {/* Tail, body, belly */}
+        <path d="M8.6 26.6c-2.6-1.6-4.2-.4-4.3 1.4 1.6.8 3.6.5 4.7-.4z" fill="#f4ead9" />
+        <ellipse cx="22" cy="30" rx="13.5" ry="6.8" fill="#8a5a33" />
+        <path d="M10.5 33c6.5 5 16.5 5 23 0-6 2.3-17 2.3-23 0z" fill="#c79a6b" />
+        {/* Far antler, neck, chest, ear, head */}
+        <path d="M36.3 9.8C34.5 7 33.8 4.5 34.3 2M34.8 6.5L32 5.5" stroke="#b99a6c" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+        <path d="M30 25.5L35.5 13.2 41 16l-4.6 14.5z" fill="#8a5a33" />
+        <path d="M34.3 26.2l3.2-7.4 2.1 1.3-2.4 7.6z" fill="#c79a6b" />
+        <path d="M36.6 10.6l-4-2.3 1.3 4z" fill="#6f4526" />
+        <ellipse cx="40.5" cy="13" rx="5.6" ry="3.9" transform="rotate(12 40.5 13)" fill="#8a5a33" />
+        <ellipse cx="44.3" cy="14.4" rx="2.9" ry="2.4" fill="#a9764a" />
+        {lead ? (
+          <>
+            <circle className="reindeer-glow" cx="46.8" cy="14.2" r="3.8" fill="#ff3b4e" />
+            <circle cx="46.8" cy="14.2" r="1.9" fill="#ff2a3f" />
+            <circle cx="46.3" cy="13.6" r="0.6" fill="#ffffff" opacity="0.8" />
+          </>
+        ) : (
+          <circle cx="46.7" cy="14.2" r="1.4" fill="#2a1c12" />
+        )}
+        <circle cx="41.4" cy="11.9" r="0.8" fill="#1b1410" />
+        <path d="M38 9.5C37 6 37.5 3.5 39.5 1.5M37.6 6.2L34.9 4M38.4 4.2L41.6 3.6" stroke="#e3c9a0" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+        {/* Harness: girth strap, collar, bell */}
+        <path d="M22 23.3v13.4" stroke="#d3122f" strokeWidth="2" />
+        <path d="M31.3 23.2L37.3 26.2" stroke="#d3122f" strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx="35" cy="27.6" r="1.6" fill="#f2c230" />
+      </g>
+    </g>
+  );
+}
+
+/** Four reindeer pulling a small high-wing trainer, which tows a red banner across the hero. Decorative only. */
 export default function BannerPlane({ text = 'GIVE THE GIFT OF FLIGHT' }: { text?: string }) {
   return (
     <div className="banner-plane" aria-hidden="true">
-      <svg viewBox="0 0 474 62" className="h-auto w-[240px] sm:w-[340px] lg:w-[400px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
+      <svg viewBox="0 0 668 62" className="h-auto w-[338px] sm:w-[479px] lg:w-[564px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
         <defs>
           <linearGradient id="bannerCloth" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#e0213f" />
@@ -31,6 +79,9 @@ export default function BannerPlane({ text = 'GIVE THE GIFT OF FLIGHT' }: { text
           </text>
         </g>
 
+        {/* Traces from the airplane's nose to the lead reindeer's collar */}
+        <path d="M470 31L650 28.5" fill="none" stroke="#f2c230" strokeWidth="1" opacity="0.9" />
+
         {/* Airplane, flying right */}
         <g transform="translate(354 5)">
           <path d="M12 21L5 5h9l13 15z" fill="#f4f8fd" />
@@ -52,6 +103,11 @@ export default function BannerPlane({ text = 'GIVE THE GIFT OF FLIGHT' }: { text
           <path d="M113 23.3l4.6 2.7-4.6 2.7z" fill="#d3122f" />
           <ellipse cx="118.3" cy="26" rx="1.3" ry="13.5" fill="#ffffff" opacity="0.38" />
         </g>
+
+        {/* The reindeer team, pulling */}
+        {TEAM.map((x, i) => (
+          <Reindeer key={x} x={x} lead={i === TEAM.length - 1} delay={-0.16 * i} />
+        ))}
       </svg>
     </div>
   );
