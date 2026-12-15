@@ -111,6 +111,88 @@
   82%, 100% { left: 130%; }
 }
 
+/* Gift-wrapped buttons (the two in the hero): wrapping paper, a ribbon and a bow.
+   Markup: <a class="btn-wrapped btn-wrapped-green"><GiftWrap tone="cranberry" />…</a> */
+.btn-wrapped {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.375rem;
+  padding: 0.75rem 2.9rem 0.75rem 1.75rem; /* room on the right for the ribbon */
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: filter 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.btn-wrapped:hover {
+  filter: brightness(1.09);
+}
+.btn-wrapped:active {
+  transform: translateY(1px);
+}
+.btn-wrapped-green {
+  color: #ffffff;
+  background: linear-gradient(180deg, #1f6f4a 0%, #134a31 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 26px -14px rgba(4, 34, 20, 0.95);
+}
+.btn-wrapped-gold {
+  color: #0a1628;
+  background: linear-gradient(180deg, #dcba4c 0%, #c6a030 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 12px 26px -14px rgba(212, 175, 55, 0.6);
+}
+/* The paper's print, and a slow glint across it */
+.wrap-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.085) 0 5px, transparent 5px 15px);
+}
+.btn-wrapped-gold .wrap-paper {
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0 5px, transparent 5px 15px);
+}
+.wrap-paper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: skewX(-18deg);
+  animation: holidayShine 6.5s ease-in-out infinite;
+}
+.wrap-ribbon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 17px;
+  z-index: -1;
+  width: 11px;
+  pointer-events: none;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+}
+.wrap-ribbon-cranberry {
+  background: linear-gradient(90deg, #8f1626 0%, #c9283c 45%, #a31c2e 100%);
+}
+.wrap-ribbon-green {
+  background: linear-gradient(90deg, #0f4a2e 0%, #1f7a4d 45%, #135a38 100%);
+}
+.wrap-bow {
+  position: absolute;
+  top: -13px;
+  right: 3.5px;
+  width: 38px;
+  height: 30px;
+  pointer-events: none;
+  transform: rotate(6deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
 /* String lights under the header */
 .holiday-bulb {
   animation: bulbTwinkle 2.6s ease-in-out infinite;
@@ -176,12 +258,12 @@
   0%, 100% { opacity: 0.25; }
   50% { opacity: 0.6; }
 }
-/* Reduced motion: the team holds still near the right of the hero instead of flying past */
+/* Reduced motion (index.css cuts every animation short there): the team still makes its slow pass
+   across the hero, but nothing gallops, flaps or pulses. */
 @media (prefers-reduced-motion: reduce) {
   .banner-plane {
-    animation: none;
-    left: auto;
-    right: 4%;
+    animation-duration: 46s !important;
+    animation-iteration-count: infinite !important;
   }
   .banner-cloth,
   .reindeer,

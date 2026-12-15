@@ -11,14 +11,19 @@ interface Flake {
   alpha: number;
 }
 
-/** Soft snow drifting down over the whole page. One canvas, paused while the tab is hidden, off for reduced motion. */
+/**
+ * Soft snow drifting down over the whole page. One canvas, paused while the tab is hidden.
+ * Devices set to reduce motion (many Android phones have "Remove animations" on) get a calmer fall:
+ * fewer flakes, slower, barely swaying. Visitors can pause it from the footer.
+ */
 export default function Snowfall() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pace = calm ? 0.55 : 1;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -50,10 +55,10 @@ export default function Snowfall() {
         x: Math.random() * w,
         y: anywhere ? Math.random() * h : -12 - Math.random() * 60,
         r: 0.9 + depth * depth * 3,
-        vy: 16 + depth * 44 + Math.random() * 10,
-        vx: 4 + depth * 9,
+        vy: (16 + depth * 44 + Math.random() * 10) * pace,
+        vx: (4 + depth * 9) * pace,
         phase: Math.random() * Math.PI * 2,
-        sway: 6 + Math.random() * 20,
+        sway: (6 + Math.random() * 20) * (calm ? 0.3 : 1),
         alpha: 0.28 + depth * 0.5,
       };
     };
@@ -64,7 +69,7 @@ export default function Snowfall() {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = Math.round(Math.min(130, Math.max(34, (w * h) / 12500)));
+      const target = Math.round(Math.min(130, Math.max(34, (w * h) / 12500)) * (calm ? 0.6 : 1));
       if (flakes.length > target) flakes.length = target;
       while (flakes.length < target) flakes.push(make(true));
     };

@@ -12,7 +12,7 @@ import { useCmsContent } from '../hooks/useCmsContent';
 import { useExperiences } from '../hooks/useExperiences';
 import BannerPlane from '../holiday/BannerPlane';
 import GiftPromo, { DISCOVERY_CHECKOUT, HeroGiftCard } from '../holiday/GiftPromo';
-import { GiftIcon, SnowflakeIcon } from '../holiday/icons';
+import { GiftIcon, GiftWrap, SnowflakeIcon } from '../holiday/icons';
 import { countdownLabel, useHoliday } from '../holiday/season';
 
 interface Testimonial {
@@ -293,12 +293,14 @@ export default function Home() {
 
               <div className="mt-9 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 animate-rise" style={{ animationDelay: '380ms' }}>
                 {holiday.active && (
-                  <a href={giftCheckout} target="_blank" rel="noopener noreferrer" className="btn-holiday text-base !py-3.5">
+                  <a href={giftCheckout} target="_blank" rel="noopener noreferrer" className="btn-wrapped btn-wrapped-green text-base !py-3.5">
+                    <GiftWrap tone="cranberry" />
                     <GiftIcon className="w-5 h-5" />
                     Gift a Discovery Flight
                   </a>
                 )}
-                <Link to="/experiences" className="btn-gold text-base !py-3.5 group">
+                <Link to="/experiences" className={(holiday.active ? 'btn-wrapped btn-wrapped-gold' : 'btn-gold') + ' text-base !py-3.5 group'}>
+                  {holiday.active && <GiftWrap tone="green" />}
                   <svg className="w-4 h-4 transition-transform group-hover:-rotate-12" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                   </svg>
