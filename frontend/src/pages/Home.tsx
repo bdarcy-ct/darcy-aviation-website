@@ -13,7 +13,7 @@ import { useExperiences } from '../hooks/useExperiences';
 import BannerPlane from '../holiday/BannerPlane';
 import GiftPromo, { DISCOVERY_CHECKOUT, HeroGiftCard } from '../holiday/GiftPromo';
 import { GiftIcon, GiftWrap, SnowflakeIcon } from '../holiday/icons';
-import { countdownLabel, useHoliday } from '../holiday/season';
+import { DISCOVERY_OFFER, countdownLabel, useHoliday } from '../holiday/season';
 
 interface Testimonial {
   id: number;
@@ -297,6 +297,7 @@ export default function Home() {
                     <GiftWrap tone="cranberry" />
                     <GiftIcon className="w-5 h-5" />
                     Gift a Discovery Flight
+                    <span className="wrap-tag">{DISCOVERY_OFFER}</span>
                   </a>
                 )}
                 <Link to="/experiences" className={(holiday.active ? 'btn-wrapped btn-wrapped-gold' : 'btn-gold') + ' text-base !py-3.5 group'}>

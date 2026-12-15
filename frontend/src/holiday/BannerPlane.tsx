@@ -1,3 +1,4 @@
+import { DISCOVERY_OFFER } from './season';
 // Where each reindeer stands in the drawing, back to front. The last one leads, and has the red nose.
 const TEAM = [478, 524, 570, 616];
 
@@ -46,15 +47,23 @@ function Reindeer({ x, lead, delay }: { x: number; lead: boolean; delay: number 
   );
 }
 
-/** Four reindeer pulling a small high-wing trainer, which tows a red banner across the hero. Decorative only. */
-export default function BannerPlane({ text = 'GIVE THE GIFT OF FLIGHT' }: { text?: string }) {
+/**
+ * Four reindeer pulling a small high-wing trainer, which tows a banner across the hero: a red length
+ * ("GIVE THE GIFT OF FLIGHT") and, sewn on ahead of it, a green one carrying the offer. Decorative only.
+ */
+export default function BannerPlane({ text = 'GIVE THE GIFT OF FLIGHT', offer = DISCOVERY_OFFER }: { text?: string; offer?: string }) {
   return (
     <div className="banner-plane" aria-hidden="true">
-      <svg viewBox="0 0 668 62" className="h-auto w-[338px] sm:w-[479px] lg:w-[564px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
+      {/* The view box reaches left of 0 for the red length, so the plane and team keep their coordinates */}
+      <svg viewBox="-324 0 992 62" className="h-auto w-[502px] sm:w-[711px] lg:w-[838px] overflow-visible drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
         <defs>
           <linearGradient id="bannerCloth" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#e0213f" />
             <stop offset="1" stopColor="#b10e28" />
+          </linearGradient>
+          <linearGradient id="bannerClothOffer" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#22794f" />
+            <stop offset="1" stopColor="#134a31" />
           </linearGradient>
         </defs>
 
@@ -63,10 +72,27 @@ export default function BannerPlane({ text = 'GIVE THE GIFT OF FLIGHT' }: { text
 
         {/* Banner */}
         <g className="banner-cloth">
-          <path d="M300 14H16l13 17-13 17h284z" fill="url(#bannerCloth)" />
-          <path d="M295 18.5H26.5l9.5 12.5-9.5 12.5H295z" fill="none" stroke="#ffffff" strokeWidth="1" strokeDasharray="5 4" opacity="0.5" />
+          {/* Green length, nearest the plane: the offer */}
+          <path d="M300 14H-24v34h324z" fill="url(#bannerClothOffer)" />
+          <path d="M295 18.5H-19v25h314z" fill="none" stroke="#ffffff" strokeWidth="1" strokeDasharray="5 4" opacity="0.45" />
           <text
-            x="166"
+            x="138"
+            y="36.8"
+            textAnchor="middle"
+            fill="#ffffff"
+            fontFamily="Archivo, 'Instrument Sans', system-ui, sans-serif"
+            fontWeight="800"
+            fontSize="15.5"
+            letterSpacing="2.2"
+          >
+            <tspan fill="#ffd75e">{offer.toUpperCase()}</tspan> DISCOVERY FLIGHTS
+          </text>
+
+          {/* Red length, trailing */}
+          <path d="M-24 14h-284l13 17-13 17h284z" fill="url(#bannerCloth)" />
+          <path d="M-29 18.5h-268.5l9.5 12.5-9.5 12.5H-29z" fill="none" stroke="#ffffff" strokeWidth="1" strokeDasharray="5 4" opacity="0.5" />
+          <text
+            x="-158"
             y="36.8"
             textAnchor="middle"
             fill="#ffffff"

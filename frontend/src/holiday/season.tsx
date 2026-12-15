@@ -3,6 +3,9 @@ import { createContext, ReactNode, useCallback, useContext, useMemo, useState } 
 const OVERRIDE_KEY = 'darcy-holiday';
 const SNOW_KEY = 'darcy-holiday-snow';
 
+/** The holiday offer on Discovery Flights, shown on the hero's gift button and on the banner the plane tows. */
+export const DISCOVERY_OFFER = '15% off';
+
 /** The holiday look runs from Nov 20 through Jan 1 (visitor's local time), then switches itself off. */
 export function inHolidayWindow(now: Date = new Date()): boolean {
   const m = now.getMonth();
