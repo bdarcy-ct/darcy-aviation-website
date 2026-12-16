@@ -71,8 +71,8 @@ const fallbackExperiences = [
     slug: 'candlewood-lake-tour',
     title: 'Candlewood Lake Discovery Flight',
     price: '$290',
-    description: 'Soar over the majestically wooded Candlewood Lake region. Take in sweeping views of Connecticut\'s largest lake, rolling hills, and charming shoreline communities from the best seat in the house.',
-    highlights: ['~45 minutes', 'Scenic lake views', 'Perfect for families'],
+    description: 'Soar over the majestically wooded Candlewood Lake region. You take the controls with a certified flight instructor beside you, on a longer first lesson out over Connecticut\'s largest lake. No experience needed.',
+    highlights: ['~45 minutes', 'You fly the plane', 'Instructor beside you'],
     featured: false,
   },
   {

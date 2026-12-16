@@ -177,6 +177,14 @@ const CIRRUS_DISCOVERY = {
 
 // The Candlewood Lake flight's heading on the site (renamed from "Candlewood Lake Tour", Dec 2026).
 const CANDLEWOOD_TITLE = 'Candlewood Lake Discovery Flight';
+// Its card on the Experiences page describes a discovery flight (you fly, with an instructor), not a
+// sightseeing tour. The OLD_ values are what the card said before Dec 16, 2026.
+const CANDLEWOOD_DESCRIPTION =
+  'Soar over the majestically wooded Candlewood Lake region. You take the controls with a certified flight instructor beside you, on a longer first lesson out over Connecticut\'s largest lake. No experience needed.';
+const CANDLEWOOD_HIGHLIGHTS = ['~45 minutes', 'You fly the plane', 'Instructor beside you'];
+const OLD_CANDLEWOOD_DESCRIPTION =
+  'Soar over the majestically wooded Candlewood Lake region. Take in sweeping views of Connecticut\'s largest lake, rolling hills, and charming shoreline communities from the best seat in the house.';
+const OLD_CANDLEWOOD_HIGHLIGHTS = ['~45 minutes', 'Scenic lake views', 'Perfect for families'];
 
 // Home page's maintenance tile: photos from Darcy's own shop (Dec 2026), replacing the earlier maint-N.jpg set.
 const MAINTENANCE_TILE_IMAGES = [
@@ -1319,9 +1327,9 @@ export function initializeDatabase(): void {
         'candlewood-lake-tour',
         CANDLEWOOD_TITLE,
         '$339',
-        'Soar over the majestically wooded Candlewood Lake region. Take in sweeping views of Connecticut\'s largest lake, rolling hills, and charming shoreline communities from the best seat in the house.',
+        CANDLEWOOD_DESCRIPTION,
         '<svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" /></svg>',
-        JSON.stringify(['~45 minutes', 'Scenic lake views', 'Perfect for families']),
+        JSON.stringify(CANDLEWOOD_HIGHLIGHTS),
         0,
         2,
         1
@@ -1714,6 +1722,27 @@ export function initializeDatabase(): void {
   // Dec 2026: the Candlewood Lake Tour is now headed "Candlewood Lake Discovery Flight" (unless it was retitled in the CMS).
   runOnce('2026-12-candlewood-discovery-flight-title', () => {
     db.prepare("UPDATE experiences SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = 'candlewood-lake-tour' AND title = 'Candlewood Lake Tour'").run(CANDLEWOOD_TITLE);
+  });
+
+  // Dec 2026: the Candlewood Lake card talks about the discovery flight instead of sightseeing.
+  // Text or bullet points that were edited in the CMS are left alone.
+  runOnce('2026-12-candlewood-discovery-flight-copy', () => {
+    const row = db.prepare("SELECT id, description, highlights FROM experiences WHERE slug = 'candlewood-lake-tour'").get() as
+      | { id: number; description: string | null; highlights: string | null }
+      | undefined;
+    if (!row) return;
+    if (row.description === OLD_CANDLEWOOD_DESCRIPTION) {
+      db.prepare('UPDATE experiences SET description = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(CANDLEWOOD_DESCRIPTION, row.id);
+    }
+    let highlights: unknown = null;
+    try {
+      highlights = JSON.parse(row.highlights || 'null');
+    } catch {
+      highlights = null;
+    }
+    if (JSON.stringify(highlights) === JSON.stringify(OLD_CANDLEWOOD_HIGHLIGHTS)) {
+      db.prepare('UPDATE experiences SET highlights = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(JSON.stringify(CANDLEWOOD_HIGHLIGHTS), row.id);
+    }
   });
 
   // Dec 2026: the maintenance tile shows the new shop photos. A tile whose photos were changed in the
