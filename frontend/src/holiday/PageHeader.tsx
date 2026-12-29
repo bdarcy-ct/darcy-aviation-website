@@ -1,13 +1,11 @@
 import { ReactNode } from 'react';
-import Fireworks, { useFireworks, FireworksButton } from './Fireworks';
+import Fireworks from './Fireworks';
 import { useHoliday } from './season';
 
 function Airfield() {
-  const { paused, toggle } = useFireworks();
   return (
     <div className="ny-airfield">
-      <Fireworks paused={paused} />
-      <FireworksButton paused={paused} toggle={toggle} />
+      <Fireworks />
     </div>
   );
 }

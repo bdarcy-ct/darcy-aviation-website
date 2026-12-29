@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { GiftIcon } from './icons';
-import Fireworks, { useFireworks, FireworksButton } from './Fireworks';
+import Fireworks from './Fireworks';
 import FleetAircraft from './FleetAircraft';
 import { DISCOVERY_OFFER } from './season';
 
@@ -14,12 +14,11 @@ function Wings() {
 }
 
 export default function NewYearHero({ year, checkout }: { year: number; checkout: string }) {
-  const { paused, toggle } = useFireworks();
   // Keep the existing gift promotion's original end date, even when the theme runs longer.
   const today = new Date();
   const offer = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() === 1);
   return (
-    <section className="ny-hero" data-paused={paused}>
+    <section className="ny-hero">
       <div className="ny-stage">
         <div className="ny-greeting">
           <Wings />
@@ -31,9 +30,8 @@ export default function NewYearHero({ year, checkout }: { year: number; checkout
         </div>
         <div className="ny-scene">
           <img src="/bg/midnight-apron.webp" alt="" fetchPriority="high" />
-          <Fireworks paused={paused} />
+          <Fireworks />
           <FleetAircraft />
-          <FireworksButton paused={paused} toggle={toggle} />
         </div>
         <div className="ny-invite">
           <p>Make {year} the year you learn to fly. Take the controls with an instructor in Danbury, CT.</p>

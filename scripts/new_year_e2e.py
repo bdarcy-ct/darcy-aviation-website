@@ -33,17 +33,14 @@ with sync_playwright() as p:
     assert aircraft.locator("image").get_attribute("href") == photo
     assert page.request.get(base + photo).headers["content-type"].startswith("image/")
     canvas = page.locator(".ny-fireworks")
-    def changed():
-        first = canvas.evaluate("c=>c.toDataURL()")
-        page.wait_for_timeout(250)
-        return first != canvas.evaluate("c=>c.toDataURL()")
-    assert changed()
-    page.get_by_label("Pause fireworks").click()
-    page.wait_for_timeout(120)
-    assert not changed()
-    page.reload(wait_until="networkidle")
-    page.get_by_label("Play fireworks").click()
-    assert changed()
+    def assert_loop(tab):
+        sky = tab.locator(".ny-fireworks")
+        sky.wait_for()
+        assert not tab.locator(".ny-pause").count()
+        first = sky.evaluate("c=>c.toDataURL()")
+        tab.wait_for_timeout(450)
+        assert first != sky.evaluate("c=>c.toDataURL()"), tab.url
+    assert_loop(page)
     assert page.locator(".ny-gift").get_attribute("href").startswith("https://www.flightcircle.com/")
     page.locator(".ny-actions a").first.click()
     page.wait_for_url(base + "/experiences")
@@ -54,8 +51,9 @@ with sync_playwright() as p:
     phone = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
                              has_touch=True, reduced_motion="reduce")
     phone.on("pageerror", lambda e: errors.append(str(e)))
+    phone.add_init_script("localStorage.setItem('darcy-fireworks','paused')")
     phone.goto(base + "/?holiday=newyear", wait_until="networkidle")
-    phone.get_by_label("Play fireworks").wait_for()
+    assert_loop(phone)
     for width in (320, 390, 768, 800, 1024, 1366, 1920):
         phone.set_viewport_size({"width": width, "height": 844})
         assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
@@ -65,12 +63,10 @@ with sync_playwright() as p:
     phone.locator(".ny-actions a").last.tap()
     phone.wait_for_url(base + "/training")
     phone.locator(".ny-site .glass-card-hover").first.wait_for()
-    # The inner pages share a single sky and respect the visitor's choice.
-    phone.get_by_label("Play fireworks").tap()
-    phone.get_by_label("Pause fireworks").tap()
+    assert_loop(phone)
     phone.locator(".ny-passes a").first.tap()
     phone.wait_for_url(base + "/training/discovery")
-    phone.get_by_label("Play fireworks").wait_for()
+    assert_loop(phone)
     for route in ("experiences", "training", "training/ppl", "training/instrument",
                   "training/multi-engine", "training/commercial", "training/simulator",
                   "fleet", "maintenance", "about", "contact", "faq", "copilot", "sop"):

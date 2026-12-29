@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 // Positions within the clear sky above the wing. Each shell has its own
 // cadence so the same arrangement doesn't repeat on every pass.
@@ -99,14 +99,17 @@ function createShow(ctx: CanvasRenderingContext2D) {
   };
 }
 
-export default function Fireworks({ paused }: { paused: boolean }) {
+export default function Fireworks() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const time = useRef(0);
+
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const paint = createShow(ctx);
+    // Always loop while visible. Slow the show instead of freezing the first frame.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let elapsed = 0;
     let w = 0, h = 0, frame = 0, last = 0;
     function resize() {
       w = canvas.clientWidth; h = canvas.clientHeight;
@@ -114,12 +117,12 @@ export default function Fireworks({ paused }: { paused: boolean }) {
       canvas.width = Math.round(w * ratio);
       canvas.height = Math.round(h * ratio);
       ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
-      paint(w, h, time.current);
+      paint(w, h, elapsed);
     }
     function tick(now: number) {
       if (now - last >= 1000 / 30 - 1) {
-        if (last) time.current += Math.min(now - last, 100) / 1000;
-        paint(w, h, time.current);
+        if (last) elapsed += Math.min(now - last, 100) * (reduced.matches ? 0.0006 : 0.001);
+        paint(w, h, elapsed);
         last = now;
       }
       frame = requestAnimationFrame(tick);
@@ -129,37 +132,10 @@ export default function Fireworks({ paused }: { paused: boolean }) {
     const view = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
       last = 0;
-      if (entry.isIntersecting && !paused) frame = requestAnimationFrame(tick);
+      if (entry.isIntersecting) frame = requestAnimationFrame(tick);
     });
     view.observe(canvas);
     return () => { size.disconnect(); view.disconnect(); cancelAnimationFrame(frame); };
-  }, [paused]);
+  }, []);
   return <canvas aria-hidden="true" ref={ref} className="ny-fireworks" />;
-}
-
-function initiallyPaused() {
-  try {
-    const choice = localStorage.getItem('darcy-fireworks');
-    if (choice) return choice === 'paused';
-  } catch { /* Storage may be disabled. */ }
-  return matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-export function useFireworks() {
-  const [paused, setPaused] = useState(initiallyPaused);
-  function toggle() {
-    setPaused(!paused);
-    try { localStorage.setItem('darcy-fireworks', paused ? 'playing' : 'paused'); } catch { /* Session only. */ }
-  }
-  return { paused, toggle };
-}
-
-export function FireworksButton({ paused, toggle }: { paused: boolean; toggle: () => void }) {
-  return (
-    <button type="button" className="ny-pause" aria-label={paused ? 'Play fireworks' : 'Pause fireworks'} onClick={toggle}>
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
-        <path d={paused ? 'M5 2L18 10 5 18z' : 'M4 3h4v14H4zM12 3h4v14h-4z'} />
-      </svg>
-    </button>
-  );
 }
