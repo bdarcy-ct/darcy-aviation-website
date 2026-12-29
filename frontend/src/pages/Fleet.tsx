@@ -1,3 +1,4 @@
+import { useHoliday } from '../holiday/season';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import GlassCard from '../components/GlassCard';
@@ -95,7 +96,9 @@ function AircraftPhoto({ src, alt, type }: { src: string; alt: string; type: str
 
 export default function Fleet() {
   const { get: cms } = useCmsSection('fleet');
-  const [fleet, setFleet] = useState<Aircraft[]>([]);
+  const [aircraftList, setFleet] = useState<Aircraft[]>([]);
+  const { newYear } = useHoliday();
+  const fleet = newYear ? aircraftList.filter(a => !/cirrus/i.test(a.name)) : aircraftList;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

@@ -166,6 +166,9 @@ export default function Footer() {
               <span>Connecticut</span>
             </div>
           </div>
+          {holiday.newYear && (
+            <p className="ny-signoff">Happy New Year from all of us at Darcy Aviation</p>
+          )}
           {holiday.active && (
             <div className="mt-6 flex flex-col items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-400 sm:flex-row">
               <span className="inline-flex items-center gap-2">

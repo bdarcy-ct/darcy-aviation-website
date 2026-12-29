@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-100 -100 200 200" fill="#ffdc95">
+  <defs>
+    <linearGradient id="trail" x2="0" y2="1">
+      <stop stop-color="#ffe8ad"/><stop offset="1" stop-color="#fbb354" stop-opacity="0"/>
+    </linearGradient>
+    <g id="spray">
+      <path fill="url(#trail)" d="M0 -75 Q-3 -61 0 -6 Q2 -67 0 -75 M8 -60 Q2 -25 1 -5 Q5 -25 8 -60 M22 -85 Q13 -62 2 -9 Q18 -66 22 -85 M19 -47 Q11 -35 2 -5 Q16 -39 19 -47"/>
+      <circle cy="-81" r="1.5"/><circle cx="11" cy="-69" r="1"/><circle cx="17" cy="-81" r=".8"/><circle cx="22" cy="-52" r="1.6"/><circle cx="29" cy="-75" r=".85"/>
+      <path d="M10 -33l1.5 4.5L16 -27l-4.5 1.5L10 -21l-1.5-4.5L4 -27l4.5-1.5z"/>
+    </g>
+    <g id="fan">
+      <use xlink:href="#spray"/><use xlink:href="#spray" transform="rotate(22.5) scale(.79)"/><use xlink:href="#spray" transform="rotate(45) scale(1.07)"/><use xlink:href="#spray" transform="rotate(67.5) scale(.9)"/>
+    </g>
+    <radialGradient id="glow"><stop stop-color="#ffe4a1"/><stop offset="1" stop-color="#efac54" stop-opacity="0"/></radialGradient>
+  </defs>
+  <use xlink:href="#fan"/><use xlink:href="#fan" transform="rotate(90)"/><use xlink:href="#fan" transform="rotate(180)"/><use xlink:href="#fan" transform="rotate(270)"/>
+  <circle r="14" fill="url(#glow)"/>
+</svg>

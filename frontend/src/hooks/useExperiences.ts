@@ -1,3 +1,4 @@
+import { useHoliday } from '../holiday/season';
 import { useState, useEffect } from 'react';
 
 export interface Experience {
@@ -17,6 +18,7 @@ export interface Experience {
 }
 
 export function useExperiences() {
+  const { newYear } = useHoliday();
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,5 +43,5 @@ export function useExperiences() {
     fetchExperiences();
   }, []);
 
-  return { experiences, loading, error };
+  return { experiences: newYear ? experiences.filter(exp => exp.slug !== 'cirrus-discovery') : experiences, loading, error };
 }

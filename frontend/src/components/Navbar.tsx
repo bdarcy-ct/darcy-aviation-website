@@ -68,6 +68,9 @@ export default function Navbar() {
               <span>Danbury Municipal Airport</span>
               <span className="h-3 w-px bg-white/15" />
               <span>Open 7 days · 9am–5pm</span>
+              {holiday.newYear && (
+                <span className="ny-nav-year">✦ &nbsp; Happy New Year {holiday.newYear}</span>
+              )}
               {holiday.active && (
                 <>
                   <span className="h-3 w-px bg-white/15" />

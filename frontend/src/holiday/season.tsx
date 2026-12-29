@@ -6,11 +6,11 @@ const SNOW_KEY = 'darcy-holiday-snow';
 /** The holiday offer on Discovery Flights, shown on the hero's gift button and on the banner the plane tows. */
 export const DISCOVERY_OFFER = '15% off';
 
-/** The holiday look runs from Nov 20 through Jan 1 (visitor's local time), then switches itself off. */
+/** The Christmas look runs from Nov 20 through Dec 25 (visitor's local time), then switches itself off. */
 export function inHolidayWindow(now: Date = new Date()): boolean {
   const m = now.getMonth();
   const d = now.getDate();
-  return (m === 10 && d >= 20) || m === 11 || (m === 0 && d === 1);
+  return (m === 10 && d >= 20) || (m === 11 && d <= 25);
 }
 
 /** Whole days left until Dec 25: 0 on Christmas Day, null once it has passed or outside Nov–Dec. */
@@ -24,10 +24,10 @@ export function daysUntilChristmas(now: Date = new Date()): number | null {
 }
 
 /** `?holiday=on`, `?holiday=off` or `?holiday=auto` forces the look for this browser tab (previews, screenshots). */
-function override(): 'on' | 'off' | null {
+function override(): 'on' | 'off' | 'newyear' | null {
   try {
     const q = new URLSearchParams(window.location.search).get('holiday');
-    if (q === 'on' || q === 'off') {
+    if (q === 'on' || q === 'off' || q === 'newyear') {
       sessionStorage.setItem(OVERRIDE_KEY, q);
       return q;
     }
@@ -36,13 +36,22 @@ function override(): 'on' | 'off' | null {
       return null;
     }
     const saved = sessionStorage.getItem(OVERRIDE_KEY);
-    return saved === 'on' || saved === 'off' ? saved : null;
+    return saved === 'on' || saved === 'off' || saved === 'newyear' ? saved : null;
   } catch {
     return null;
   }
 }
 
-/** True while the site should wear its holiday look. Safe to call outside React. */
+// The week after Christmas through January 7. Use ?holiday=newyear to preview any time.
+export function newYearNow(now = new Date()): number | null {
+  const forced = override();
+  const december = now.getMonth() === 11;
+  const inSeason = (december && now.getDate() >= 26) || (now.getMonth() === 0 && now.getDate() <= 7);
+  if (forced ? forced !== 'newyear' : !inSeason) return null;
+  return now.getFullYear() + (now.getMonth() === 0 ? 0 : 1);
+}
+
+/** Christmas decorations, including the snow, gift wrap, and Copilot hat. */
 export function holidayNow(): boolean {
   const forced = override();
   return forced ? forced === 'on' : inHolidayWindow();
@@ -57,7 +66,8 @@ export function countdownLabel(days: number | null): string {
 }
 
 interface HolidayState {
-  /** The holiday look is on. */
+  newYear: number | null;
+  /** The Christmas look is on. */
   active: boolean;
   /** Christmas has not passed yet, so Christmas wording still fits. */
   christmas: boolean;
@@ -68,6 +78,7 @@ interface HolidayState {
 }
 
 const HolidayContext = createContext<HolidayState>({
+  newYear: null,
   active: false,
   christmas: false,
   daysToChristmas: null,
@@ -77,6 +88,7 @@ const HolidayContext = createContext<HolidayState>({
 
 export function HolidayProvider({ children }: { children: ReactNode }) {
   const [active] = useState(holidayNow);
+  const [newYear] = useState(() => newYearNow());
   const [daysToChristmas] = useState(() => daysUntilChristmas());
   const [snow, setSnow] = useState(() => {
     try {
@@ -98,8 +110,8 @@ export function HolidayProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ active, christmas: active && daysToChristmas !== null, daysToChristmas, snow: active && snow, toggleSnow }),
-    [active, daysToChristmas, snow, toggleSnow],
+    () => ({ active, newYear, christmas: active && daysToChristmas !== null, daysToChristmas, snow: active && snow, toggleSnow }),
+    [active, newYear, daysToChristmas, snow, toggleSnow],
   );
 
   return <HolidayContext.Provider value={value}>{children}</HolidayContext.Provider>;

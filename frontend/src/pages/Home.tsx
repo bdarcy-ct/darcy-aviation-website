@@ -10,6 +10,7 @@ import VideoHero from '../components/VideoHero';
 import ReviewCarousel from '../components/ReviewCarousel';
 import { useCmsContent } from '../hooks/useCmsContent';
 import { useExperiences } from '../hooks/useExperiences';
+import NewYearHero from '../holiday/NewYearHero';
 import BannerPlane from '../holiday/BannerPlane';
 import GiftPromo, { DISCOVERY_CHECKOUT, HeroGiftCard } from '../holiday/GiftPromo';
 import { GiftIcon, GiftWrap, SnowflakeIcon } from '../holiday/icons';
@@ -188,7 +189,7 @@ export default function Home() {
   return (
     <div>
       <SEOHead
-        description="Learn to fly at Darcy Aviation — the best flight school near Danbury, CT. Discovery flights from $279, scenic airplane rides over Connecticut, Private Pilot through Commercial licenses, and FAA-certified aircraft maintenance at KDXR."
+        description="Learn to fly at Darcy Aviation — the best flight school near Danbury, CT. Discovery flights from $279, Private Pilot through Commercial licenses, and FAA-certified aircraft maintenance at KDXR."
         path="/"
       />
       <Helmet>
@@ -196,7 +197,7 @@ export default function Home() {
           "@context": "https://schema.org",
           "@type": "LocalBusiness",
           "name": "Darcy Aviation",
-          "description": "Premier flight training, scenic airplane tours, and FAA-certified aircraft maintenance at Danbury Municipal Airport (KDXR), Connecticut.",
+          "description": "Premier flight training, Discovery Flights, and FAA-certified aircraft maintenance at Danbury Municipal Airport (KDXR), Connecticut.",
           "url": "https://darcyaviation.com",
           "telephone": "+1-203-617-0645",
           "email": "admin@darcyaviation.com",
@@ -246,6 +247,9 @@ export default function Home() {
       </Helmet>
 
       {/* ============================ HERO ============================ */}
+      {holiday.newYear ? (
+        <NewYearHero year={holiday.newYear} checkout={giftCheckout} />
+      ) : (
       <section className="relative min-h-[100svh] flex items-end overflow-hidden">
         <VideoHero />
         <div className="absolute inset-0 film-grain pointer-events-none" />
@@ -288,7 +292,7 @@ export default function Home() {
               </div>
 
               <p className="mt-7 max-w-xl text-lg md:text-xl text-slate-200/90 leading-relaxed animate-rise" style={{ animationDelay: '280ms' }}>
-                {cms('hero', 'subheadline', "Connecticut's premier flight training destination. Professional instruction, premium fleet, and unforgettable scenic tours at Danbury Municipal Airport.")}
+                {cms('hero', 'subheadline', "Connecticut's premier flight training destination. Professional instruction, premium fleet, and hands-on Discovery Flights at Danbury Municipal Airport.")}
               </p>
 
               <div className="mt-9 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 animate-rise" style={{ animationDelay: '380ms' }}>
@@ -384,24 +388,25 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================ HOLIDAY GIFT (seasonal) ============================ */}
       <GiftPromo flight={giftFlight} />
 
       {/* ============================ SERVICES ============================ */}
-      <SectionWrapper className="!pt-24 md:!pt-32">
+      <SectionWrapper className="services !pt-24 md:!pt-32">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div>
             <div className="eyebrow">Our Services</div>
-            <h2 className="section-title mt-5 max-w-xl">Everything you need to take to the skies.</h2>
+            <h2 className="section-title mt-5 max-w-xl">{holiday.newYear ? <>Your flight plan for <span className="text-gold">{holiday.newYear}.</span></> : 'Everything you need to take to the skies.'}</h2>
           </div>
-          <p className="text-slate-400 max-w-sm md:text-right">Learn to fly, keep your aircraft airworthy, or just go see Connecticut from 3,000 feet.</p>
+          <p className="text-slate-400 max-w-sm md:text-right">Learn to fly, keep your aircraft airworthy, or take the controls on a Discovery Flight.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {services.map((service: any, i: number) => (
             <Link key={i} to={service.link} className="block group h-full">
               <GlassCard delay={i * 100} className="h-full !p-0 overflow-hidden flex flex-col">
-                <div className="relative h-60 overflow-hidden">
+                <div className="service-photo relative h-60 overflow-hidden">
                   {service.images && service.images.length > 0 ? (
                     service.images.map((src: string, imgIdx: number) => (
                       <img
@@ -417,8 +422,9 @@ export default function Home() {
                     <div className="absolute inset-0 flex items-center justify-center text-gold">{service.icon}</div>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/20 to-transparent" />
+                  {holiday.newYear && <div className="ny-service-sparks" aria-hidden="true" />}
                   <span className={'absolute left-4 font-mono text-[11px] tracking-[0.2em] text-white/90 bg-navy-900/60 backdrop-blur px-2 py-1 rounded ' + (holiday.active ? 'top-9' : 'top-4')}>
-                    {String(i + 1).padStart(2, '0')}
+                    {holiday.newYear && 'KDXR / '}{String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
                 <div className="p-6 pt-2 flex flex-col flex-1">
@@ -450,7 +456,7 @@ export default function Home() {
           </div>
           <div className="lg:col-span-8 grid sm:grid-cols-2 border-t border-l hairline">
             {whyDarcy.map((item, i) => (
-              <div key={i} className="group relative border-b border-r hairline p-7 md:p-9 transition-colors hover:bg-white/[0.02]">
+              <div key={i} className="why-tile group relative border-b border-r hairline p-7 md:p-9 transition-colors hover:bg-white/[0.02]">
                 <div className="flex items-center justify-between mb-8">
                   <div className="w-11 h-11 rounded-md border border-gold/30 bg-gold/[0.07] flex items-center justify-center text-gold">
                     {item.icon}
@@ -504,8 +510,7 @@ export default function Home() {
               <div className="eyebrow">Experiences</div>
               <h2 className="section-title mt-5">Unforgettable flying experiences</h2>
               <p className="text-slate-300 leading-relaxed">
-                From your first discovery flight to a scenic tour over Candlewood Lake —
-                we offer unique flying experiences for every occasion.
+                Take your first lesson over Danbury or spend a little longer at the controls on a Candlewood Lake Discovery Flight.
               </p>
               <div className="mt-auto pt-10 flex flex-col sm:flex-row gap-3">
                 <Link to="/experiences" className="btn-gold">View All Experiences</Link>

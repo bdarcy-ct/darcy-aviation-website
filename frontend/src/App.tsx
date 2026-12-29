@@ -11,6 +11,7 @@ import { AdminProvider } from './contexts/AdminContext';
 import { HolidayProvider, useHoliday } from './holiday/season';
 import Snowfall from './holiday/Snowfall';
 import './holiday/holiday.css';
+import './holiday/newYear.css';
 
 // Lazy-load pages for better initial load performance
 const Home = lazy(() => import('./pages/Home'));
@@ -56,10 +57,10 @@ function PageLoader() {
 
 /** The public pages. During the holiday season they wear the holiday look (see holiday/season.tsx). */
 function PublicSite() {
-  const { active, snow } = useHoliday();
+  const { active, snow, newYear } = useHoliday();
   return (
-    <div className={'relative min-h-screen flex flex-col' + (active ? ' holiday-site' : '')}>
-      <WeatherBackground />
+    <div className={'relative min-h-screen flex flex-col' + (newYear ? ' ny-site' : active ? ' holiday-site' : '')}>
+      {newYear ? <div className="ny-sky" aria-hidden="true" /> : <WeatherBackground />}
       <ScrollToTop />
       <Navbar />
       <main id="main-content" className="relative z-10 flex-1">
