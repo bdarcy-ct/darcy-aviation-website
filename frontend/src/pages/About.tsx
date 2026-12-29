@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { useState, useEffect } from 'react';
 import GlassCard from '../components/GlassCard';
 import SectionWrapper from '../components/SectionWrapper';
@@ -102,7 +103,7 @@ export default function About() {
       />
       {/* About Hero */}
       <SectionWrapper>
-        <div className="page-header">
+        <PageHeader>
           <div className="eyebrow">About us</div>
           <h1 className="page-title">
             About{' '}
@@ -111,7 +112,7 @@ export default function About() {
           <p className="section-subtitle">
             A passion for flight. A commitment to excellence. Your home airport at KDXR.
           </p>
-        </div>
+        </PageHeader>
 
         {/* Story */}
         <div className="glass-card p-8 md:p-12 mb-16">

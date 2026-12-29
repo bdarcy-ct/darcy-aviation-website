@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { Link } from 'react-router-dom';
 import GlassCard from '../components/GlassCard';
 import SectionWrapper from '../components/SectionWrapper';
@@ -117,7 +118,7 @@ function ExperiencesPage() {
       />
       {/* Hero */}
       <SectionWrapper>
-        <div className="page-header">
+        <PageHeader>
           <div className="eyebrow">Flying experiences</div>
           <h1 className="page-title">
             Book an{' '}
@@ -126,15 +127,14 @@ function ExperiencesPage() {
             </span>
           </h1>
           <p className="section-subtitle">
-            From your first time at the controls to a Discovery Flight over Candlewood Lake or a full-motion simulator session —{' '}
-            choose your adventure and make memories that last a lifetime.
+            Take the controls on a Discovery Flight over Danbury or Candlewood Lake, or try the full-motion simulator.
           </p>
-        </div>
+        </PageHeader>
 
         <GiftStrip className="mb-10" />
 
         {/* Experience Tiles */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="ny-passes grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {experiences.map((exp, i) => {
             return (
               <a key={i} href={(exp as any).booking_url || flightCircleLinks[exp.slug] || '#'} target="_blank" rel="noopener noreferrer" className="block group relative">
@@ -145,8 +145,8 @@ function ExperiencesPage() {
                     </div>
                   )}
                   <div className="mb-5 flex items-center justify-between">
-                    <div className="w-12 h-12 rounded-md border border-gold/25 bg-gold/[0.06] flex items-center justify-center [&_svg]:w-6 [&_svg]:h-6">{exp.icon}</div>
-                    <span className="font-mono text-[11px] tracking-[0.2em] text-slate-600">{String(i + 1).padStart(2, '0')}</span>
+                    <div className="pass-icon w-12 h-12 rounded-md border border-gold/25 bg-gold/[0.06] flex items-center justify-center [&_svg]:w-6 [&_svg]:h-6">{exp.icon}</div>
+                    <span className="pass-index font-mono text-[11px] tracking-[0.2em] text-slate-600">{String(i + 1).padStart(2, '0')}</span>
                   </div>
                   <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-gold transition-colors">{exp.title}</h3>
                   <p className="text-slate-400 text-sm leading-relaxed mb-4">{exp.description}</p>
@@ -160,7 +160,7 @@ function ExperiencesPage() {
                       </li>
                     ))}
                   </ul>
-                  <div className="flex items-center justify-between mt-auto pt-5 border-t hairline">
+                  <div className="pass-action flex items-center justify-between mt-auto pt-5 border-t hairline">
                     <span className="inline-flex items-center gap-1 bg-gold text-navy-900 font-semibold text-sm px-4 py-2 rounded-md group-hover:bg-gold-light transition-all">
                       Book Now
                       <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -204,7 +204,7 @@ function ExperiencesPage() {
                   (203) 617-0645
                 </li>
               </ul>
-              <div className="flex items-center gap-1 text-aviation-blue text-sm font-medium group-hover:text-gold transition-colors mt-auto">
+              <div className="pass-action flex items-center gap-1 text-aviation-blue text-sm font-medium group-hover:text-gold transition-colors mt-auto">
                 <span>Get in Touch</span>
                 <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />

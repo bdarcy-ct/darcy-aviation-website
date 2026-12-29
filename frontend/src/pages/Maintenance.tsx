@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import GlassCard from '../components/GlassCard';
@@ -194,7 +195,7 @@ export default function Maintenance() {
         path="/maintenance"
       />
       <SectionWrapper>
-        <div className="page-header">
+        <PageHeader>
           <div className="eyebrow">Maintenance · A&P / IA</div>
           <h1 className="page-title">
             Aircraft{' '}
@@ -203,10 +204,10 @@ export default function Maintenance() {
           <p className="section-subtitle">
             {cms('subheadline', 'FAA-certified maintenance services for Cessna and Piper aircraft. Keeping you safe in the skies.')}
           </p>
-        </div>
+        </PageHeader>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="ny-passes grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, i) => (
             <GlassCard
               key={i}
@@ -216,7 +217,7 @@ export default function Maintenance() {
               <div onClick={() => toggle(i)}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <div className="mb-4">{service.icon}</div>
+                    <div className="pass-icon mb-4">{service.icon}</div>
                     <h3 className={`text-xl font-semibold mb-2 transition-colors ${expanded === i ? 'text-gold' : 'text-white'}`}>
                       {service.title}
                     </h3>

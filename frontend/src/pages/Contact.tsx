@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import GlassCard from '../components/GlassCard';
 import SectionWrapper from '../components/SectionWrapper';
 import SEOHead from '../components/SEOHead';
@@ -53,7 +54,7 @@ export default function Contact() {
         path="/contact"
       />
       <SectionWrapper>
-        <div className="page-header">
+        <PageHeader>
           <div className="eyebrow">Get in touch</div>
           <h1 className="page-title">
             Get in{' '}
@@ -62,7 +63,7 @@ export default function Contact() {
           <p className="section-subtitle">
             We'd love to hear from you. Reach out by phone, email, or visit us at the airport.
           </p>
-        </div>
+        </PageHeader>
 
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Contact Info Cards */}

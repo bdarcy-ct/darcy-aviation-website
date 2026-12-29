@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import GlassCard from '../components/GlassCard';
@@ -172,7 +173,7 @@ const faqs = [
       />
       {/* Hero */}
       <SectionWrapper>
-        <div className="page-header">
+        <PageHeader>
           <div className="eyebrow">Flight training</div>
           <h1 className="page-title">
             Flight Training{' '}
@@ -181,10 +182,10 @@ const faqs = [
           <p className="section-subtitle">
             {cms('subheadline', 'From your first flight to career-ready certifications. Professional instruction tailored to your goals.')}
           </p>
-        </div>
+        </PageHeader>
 
         {/* Programs Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="ny-passes grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {programs.map((program, i) => (
             <Link key={i} to={program.slug} className="block group">
               <GlassCard delay={i * 100} className={`h-full ${program.featured ? '!border-gold/30 relative' : ''}`}>
@@ -193,7 +194,7 @@ const faqs = [
                     MOST POPULAR
                   </div>
                 )}
-                <div className="mb-4">{program.icon}</div>
+                <div className="pass-icon mb-4">{program.icon}</div>
                 <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-gold transition-colors">{program.title}</h3>
                 <p className="text-slate-400 text-sm leading-relaxed mb-4">{program.desc}</p>
                 <ul className="space-y-2 mb-4">
@@ -206,7 +207,7 @@ const faqs = [
                     </li>
                   ))}
                 </ul>
-                <div className="flex items-center gap-1 text-aviation-blue text-sm font-medium group-hover:text-gold transition-colors mt-auto">
+                <div className="pass-action flex items-center gap-1 text-aviation-blue text-sm font-medium group-hover:text-gold transition-colors mt-auto">
                   <span>Learn More</span>
                   <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />

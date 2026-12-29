@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GiftIcon } from './icons';
-import Fireworks from './Fireworks';
+import Fireworks, { useFireworks, FireworksButton } from './Fireworks';
 import FleetAircraft from './FleetAircraft';
 import { DISCOVERY_OFFER } from './season';
 
@@ -14,20 +13,8 @@ function Wings() {
   );
 }
 
-function initiallyPaused() {
-  try {
-    const choice = localStorage.getItem('darcy-fireworks');
-    if (choice) return choice === 'paused';
-  } catch { /* Storage may be disabled. */ }
-  return matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 export default function NewYearHero({ year, checkout }: { year: number; checkout: string }) {
-  const [paused, setPaused] = useState(initiallyPaused);
-  function toggle() {
-    setPaused(!paused);
-    try { localStorage.setItem('darcy-fireworks', paused ? 'playing' : 'paused'); } catch { /* Session only. */ }
-  }
+  const { paused, toggle } = useFireworks();
   // Keep the existing gift promotion's original end date, even when the theme runs longer.
   const today = new Date();
   const offer = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() === 1);
@@ -46,11 +33,7 @@ export default function NewYearHero({ year, checkout }: { year: number; checkout
           <img src="/bg/midnight-apron.webp" alt="" fetchPriority="high" />
           <Fireworks paused={paused} />
           <FleetAircraft />
-          <button type="button" className="ny-pause" aria-label={paused ? 'Play fireworks' : 'Pause fireworks'} onClick={toggle}>
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <path d={paused ? 'M5 2L18 10 5 18z' : 'M4 3h4v14H4zM12 3h4v14h-4z'} />
-            </svg>
-          </button>
+          <FireworksButton paused={paused} toggle={toggle} />
         </div>
         <div className="ny-invite">
           <p>Make {year} the year you learn to fly. Take the controls with an instructor in Danbury, CT.</p>

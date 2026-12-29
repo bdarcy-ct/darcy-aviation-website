@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Positions within the clear sky above the wing. Each shell has its own
 // cadence so the same arrangement doesn't repeat on every pass.
@@ -135,4 +135,31 @@ export default function Fireworks({ paused }: { paused: boolean }) {
     return () => { size.disconnect(); view.disconnect(); cancelAnimationFrame(frame); };
   }, [paused]);
   return <canvas aria-hidden="true" ref={ref} className="ny-fireworks" />;
+}
+
+function initiallyPaused() {
+  try {
+    const choice = localStorage.getItem('darcy-fireworks');
+    if (choice) return choice === 'paused';
+  } catch { /* Storage may be disabled. */ }
+  return matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function useFireworks() {
+  const [paused, setPaused] = useState(initiallyPaused);
+  function toggle() {
+    setPaused(!paused);
+    try { localStorage.setItem('darcy-fireworks', paused ? 'playing' : 'paused'); } catch { /* Session only. */ }
+  }
+  return { paused, toggle };
+}
+
+export function FireworksButton({ paused, toggle }: { paused: boolean; toggle: () => void }) {
+  return (
+    <button type="button" className="ny-pause" aria-label={paused ? 'Play fireworks' : 'Pause fireworks'} onClick={toggle}>
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path d={paused ? 'M5 2L18 10 5 18z' : 'M4 3h4v14H4zM12 3h4v14h-4z'} />
+      </svg>
+    </button>
+  );
 }

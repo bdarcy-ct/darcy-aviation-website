@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { useHoliday } from '../holiday/season';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -120,7 +121,7 @@ export default function Fleet() {
         path="/fleet"
       />
       <SectionWrapper>
-        <div className="page-header">
+        <PageHeader>
           <div className="eyebrow">Fleet · KDXR</div>
           <h1 className="page-title">
             Our{' '}
@@ -129,7 +130,7 @@ export default function Fleet() {
           <p className="section-subtitle">
             {cms('subheadline', 'Well-maintained aircraft and cutting-edge simulator for every stage of your training.')}
           </p>
-        </div>
+        </PageHeader>
 
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -154,7 +155,7 @@ export default function Fleet() {
             {fleet.map((aircraft, i) => (
               <GlassCard key={aircraft.id} delay={i * 150} className="!p-0 overflow-hidden">
                 {/* Aircraft images with cycling */}
-                <div className="h-56 bg-gradient-to-br from-navy-700/50 to-navy-900/50 flex items-center justify-center relative overflow-hidden">
+                <div className="fleet-photo h-56 bg-gradient-to-br from-navy-700/50 to-navy-900/50 flex items-center justify-center relative overflow-hidden">
                   {(aircraft.images?.length > 0) ? (
                     <ImageCycler images={aircraft.images} alt={aircraft.name} />
                   ) : (

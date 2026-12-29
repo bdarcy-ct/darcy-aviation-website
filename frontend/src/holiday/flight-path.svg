@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 88" fill="none">
+  <defs>
+    <linearGradient id="fade">
+      <stop stop-color="#fbd48a" stop-opacity="0"/><stop offset=".6" stop-color="#ffd995"/>
+    </linearGradient>
+    <path id="star" d="M0-6Q.8-.7 5 0Q.8.7 0 6Q-.8.7-5 0Q-.8-.7 0-6Z" fill="#ffe3aa"/>
+  </defs>
+  <path d="M0 44C54 5 87 90 160 57S231 9 260 14" stroke="url(#fade)" stroke-opacity=".72" stroke-dasharray="3 4"/>
+  <g fill="#ffdd97" transform="translate(178 48) rotate(58)">
+    <path d="M0-14Q2-14 2-6V-4L13 2V4L2 2 1 10 5 12V13L0 12-5 13V12L-1 10-2 2-13 4V2L-2-4V-6Q-2-14 0-14"/>
+  </g>
+  <use href="#star" x="98" y="40"/><use href="#star" x="207" y="60"/>
+  <use href="#star" transform="translate(145 26) scale(.7)"/>
+  <use href="#star" transform="translate(224 47) scale(.5)"/>
+  <circle cx="117" cy="33" r="1" fill="#fff"/><circle cx="203" cy="47" r="1" fill="#fff"/>
+</svg>

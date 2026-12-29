@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import SectionWrapper from '../components/SectionWrapper';
@@ -129,7 +130,7 @@ export default function FAQ() {
         path="/faq"
       />
       <SectionWrapper>
-        <div className="page-header">
+        <PageHeader>
           <div className="eyebrow">Questions & answers</div>
           <h1 className="page-title">
             Frequently Asked{' '}
@@ -138,7 +139,7 @@ export default function FAQ() {
           <p className="section-subtitle">
             Everything you need to know about flight training, costs, scheduling, and maintenance.
           </p>
-        </div>
+        </PageHeader>
 
         {loading ? (
           <div className="max-w-3xl mx-auto space-y-6">

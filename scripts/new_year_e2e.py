@@ -65,6 +65,23 @@ with sync_playwright() as p:
     phone.locator(".ny-actions a").last.tap()
     phone.wait_for_url(base + "/training")
     phone.locator(".ny-site .glass-card-hover").first.wait_for()
+    # The inner pages share a single sky and respect the visitor's choice.
+    phone.get_by_label("Play fireworks").tap()
+    phone.get_by_label("Pause fireworks").tap()
+    phone.locator(".ny-passes a").first.tap()
+    phone.wait_for_url(base + "/training/discovery")
+    phone.get_by_label("Play fireworks").wait_for()
+    for route in ("experiences", "training", "training/ppl", "training/instrument",
+                  "training/multi-engine", "training/commercial", "training/simulator",
+                  "fleet", "maintenance", "about", "contact", "faq", "copilot", "sop"):
+        phone.goto(base + "/" + route)
+        phone.locator(".ny-banner canvas").wait_for()
+        phone.evaluate("document.fonts.ready")
+        assert phone.locator(".ny-fireworks").count() == 1
+        assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
+    phone.goto(base + "/experiences?holiday=off")
+    phone.locator(".page-header h1").wait_for()
+    assert not phone.locator(".ny-banner").count()
     browser.close()
     assert not errors, errors
     print("Passed: seasonal boundaries, overrides, fireworks, reduced motion, layout and navigation.")

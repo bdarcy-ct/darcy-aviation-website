@@ -282,3 +282,193 @@
 @media (min-width: 800px) and (max-width: 1159px) {
   .ny-aircraft { width: 55%; }
 }
+
+/* Inner-page skyline: the words and fireworks occupy separate columns. */
+.ny-site section:has(> .ny-banner.page-header) { padding-top: 1.25rem; }
+.ny-site .ny-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+  position: relative;
+  align-items: center;
+  isolation: isolate;
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 36px;
+}
+.ny-heading { padding: 2rem 0; min-width: 0; }
+.ny-heading .page-title {
+  font-size: clamp(2.25rem, 4vw, 3.65rem);
+  text-wrap: balance;
+  line-height: 1.1;
+  margin-block: .9rem;
+}
+.ny-heading .page-title span {
+  color: transparent;
+  background: var(--gilt);
+  background-clip: text;
+  padding-bottom: .08em;
+}
+.ny-heading .section-subtitle {
+  color: #bbcadf;
+  max-width: 35em;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.ny-airfield {
+  position: relative;
+  align-self: stretch;
+  min-height: clamp(230px, 19vw, 278px);
+  background: url('/bg/midnight-apron.webp') 85% bottom / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 17%, black 95%, transparent),
+    linear-gradient(transparent,black 11%,black 89%,transparent);
+  mask-composite: intersect;
+}
+.ny-airfield .ny-fireworks {
+  inset: 4% 0 auto;
+  width: 100%;
+  height: 79%;
+  mask-image: linear-gradient(black 94%, transparent);
+}
+.ny-airfield .ny-pause {
+  top: auto;
+  bottom: 12%;
+  right: 6%;
+  width: 36px;
+  height: 36px;
+  background-color: #040a18ed;
+}
+.ny-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  grid-column: 1 / -1;
+  font: 600 19px/1.4 'Bodoni Moda', Georgia, serif;
+  letter-spacing: .12em;
+  color: #fcdc9b;
+}
+.ny-divider span { font: 11px/1 serif; }
+.ny-divider::before, .ny-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg,#d49a421a, #ffd58a9e);
+}
+.ny-divider::after { transform: rotate(180deg); }
+.ny-site .program-header {
+  margin: 0;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.ny-site .program-header .ny-heading > div > div:first-child { display: none; }
+.ny-site .program-header h1 { font-size: clamp(2rem,3.6vw,3.3rem); }
+.ny-site .sop-heading { display: flex; flex-direction: column; align-items: stretch; margin: 0; }
+.sop-heading .ny-airfield { min-height: 190px; }
+.sop-heading .ny-divider { display: none; }
+
+/* Boarding-pass details: a tiny flight path, punched divider and brass icon rim. */
+.ny-site main > .pt-24 :is(.glass-card-hover,.glass-card):not(.program-header) {
+  --wash: #e9b85b1f;
+  border-color: #f3cc824f;
+  background:
+    radial-gradient(ellipse 80% 130px at 95% 0%, var(--wash), transparent),
+    linear-gradient(135deg,#13243e 0%,#0a162d 54%,#081227 100%);
+  box-shadow: inset 0 1px #ffe1a33b, 0 14px 38px -22px #000d;
+}
+.ny-site main > .pt-24 .glass-card-hover {
+  position: relative;
+}
+.ny-site main > .pt-24 .glass-card-hover::before {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  background: var(--burst) no-repeat;
+  background-size: contain;
+  right: 0; top: 0;
+  width: 126px; height: 112px;
+  background-position: 34px -30px;
+  opacity: .34;
+  border-radius: inherit;
+  transition: opacity .4s;
+}
+.ny-site main > .pt-24 .glass-card-hover:hover {
+  border-color: #ffdb91ad;
+  box-shadow: inset 0 1px #ffecbe91,0 10px 30px -17px #e0aa4166;
+}
+.ny-site main > .pt-24 .ny-passes .glass-card-hover {
+  display: flex;
+  flex-direction: column;
+  background:
+    url('./flight-path.svg') top right / min(70%,255px) auto no-repeat,
+    radial-gradient(ellipse 86% 130px at 85% 0%,var(--wash),transparent),
+    linear-gradient(135deg,#142947,#0a182f 48%,#081227);
+}
+.ny-site main > .pt-24 .ny-passes .glass-card-hover::before {
+  background-position: center;
+  top: 2px;
+  right: 13%;
+  width: 104px;
+  height: 90px;
+  opacity: .28;
+}
+.ny-site main > .pt-24 .ny-passes > :nth-child(3n + 2) .glass-card-hover,
+.ny-site main > .pt-24 .ny-passes > .glass-card-hover:nth-child(3n + 2) { --wash: #478fea40; }
+.ny-site main > .pt-24 .ny-passes .glass-card-hover:hover::before { opacity: .65; }
+.ny-site .pass-icon {
+  display: grid;
+  place-items: center;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 1px solid #f8ce7da3;
+  outline: 1px solid #e8b86a3b;
+  outline-offset: 3px;
+  background: radial-gradient(ellipse at top,#5d5039,#17223a);
+  color: #ffdf99;
+}
+.ny-site .pass-icon svg { width: 25px; height: 25px; color: #ffdf99; }
+.ny-site .pass-index { display: none; }
+.ny-site .pass-action {
+  border-top: 1px dashed #ffda924d;
+  margin-top: auto;
+  padding-top: 18px;
+  color: var(--gold);
+}
+.ny-site .ny-passes .text-slate-400 { color: #b3c1d7; }
+.ny-site .ny-passes ul { margin-bottom: 1.5rem; }
+.ny-site .fleet-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--burst) left -30px top -40px / 155px no-repeat,
+    radial-gradient(ellipse 180px 150px at top left,#031026c9, transparent);
+  border-bottom: 1px solid #f7ce755e;
+}
+@media (max-width: 959px) {
+  .ny-site .ny-banner { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); }
+  .ny-heading .section-subtitle { font-size: 16px; }
+}
+@media (max-width: 719px) {
+  .ny-site section:has(> .ny-banner.page-header) { padding-top: 0; }
+  .ny-site .ny-banner { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 32px; }
+  .ny-heading { padding: 0; }
+  .ny-heading .page-title { font-size: clamp(1.8rem,8vw,2.4rem); margin-block: 10px; }
+  .ny-heading .section-subtitle, .ny-heading p { font-size: 15px; line-height: 1.5; }
+  .ny-airfield { min-height: clamp(144px,43vw,206px); margin-top: 10px; }
+  .ny-airfield .ny-pause { width: 32px; height: 32px; bottom: 10%; }
+  .ny-divider { font-size: 16px; }
+  .ny-site .program-header .ny-heading { padding-top: 0; }
+}
+.ny-site:has(.ny-banner) .ny-sky { opacity: .11; }
+.ny-site .sop-page .sop-prose { overflow-x: auto; }
+.ny-site .sop-page main { min-width: 0; }
+@media (max-width: 1023px) {
+  .ny-site .sop-heading { padding-top: 26px; }
+}
+@media (max-width: 719px) {
+  .ny-site:has(.ny-banner) .ny-sky { opacity: .065; }
+  .ny-site .ny-heading { overflow-wrap: anywhere; }
+  .ny-site .ny-airfield { mask-image: linear-gradient(transparent,black 14%,black 86%,transparent); }
+}

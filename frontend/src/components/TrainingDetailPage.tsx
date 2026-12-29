@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
 import GlassCard from './GlassCard';
@@ -129,7 +130,7 @@ export default function TrainingDetailPage({
 
       {/* Hero */}
       <SectionWrapper className="!pt-8">
-        <div className="glass-card p-8 md:p-12">
+        <PageHeader className="glass-card p-8 md:p-12 program-header">
           <div className="flex flex-col md:flex-row items-start gap-6">
             <div className="flex-shrink-0 w-16 h-16 rounded-md border border-gold/30 bg-gold/[0.06] flex items-center justify-center">
               {heroIcon}
@@ -140,7 +141,7 @@ export default function TrainingDetailPage({
               <p className="text-slate-300 text-lg leading-relaxed max-w-3xl">{heroDescription}</p>
             </div>
           </div>
-        </div>
+        </PageHeader>
       </SectionWrapper>
 
       {/* Overview */}

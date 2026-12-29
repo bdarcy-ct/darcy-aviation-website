@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import SEOHead from '../components/SEOHead';
 
@@ -122,6 +123,7 @@ export default function SOP() {
         <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'linear-gradient(90deg,#fff 1px,transparent 1px),linear-gradient(#fff 1px,transparent 1px)', backgroundSize: '42px 42px' }} />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1fr_360px] gap-10 items-end">
           <div>
+            <PageHeader className="sop-heading">
             <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-gold text-xs uppercase tracking-[.22em] font-bold mb-6">
               <span className="w-2 h-2 rounded-full bg-gold" /> {settings.eyebrow}
             </div>
@@ -132,6 +134,7 @@ export default function SOP() {
             <p className="text-lg sm:text-xl text-slate-300 max-w-3xl leading-relaxed">
               {settings.hero_lede}
             </p>
+            </PageHeader>
             <dl className="grid sm:grid-cols-4 gap-4 mt-8">
               {[
                 [settings.effective_label, settings.effective_value],

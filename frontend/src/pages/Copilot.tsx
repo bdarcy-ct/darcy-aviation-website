@@ -1,3 +1,4 @@
+import PageHeader from '../holiday/PageHeader';
 import { useEffect, useState } from 'react';
 import SEOHead from '../components/SEOHead';
 import CopilotChat from '../components/copilot/CopilotChat';
@@ -74,7 +75,7 @@ export default function CopilotPage() {
         path="/copilot"
       />
       <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-        <div className="page-header">
+        <PageHeader>
           <div className="eyebrow">AI assistant · Voice · MCP</div>
           <h1 className="page-title">
             Meet Darcy <span className="text-gold">Copilot</span>
@@ -82,8 +83,8 @@ export default function CopilotPage() {
           <p className="section-subtitle">
             Your flight school co-pilot: book a flight, check the weather at Danbury, plan your training or get the FARs in plain English. Type, or just talk.
           </p>
-        </div>
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_460px]">
+        </PageHeader>
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_460px]">
           <div className="order-2 space-y-4 lg:order-1">
             {FEATURES.map((f, i) => (
               <div key={f.t} className="glass-card flex gap-4 p-5">
@@ -111,7 +112,7 @@ export default function CopilotPage() {
         <div className="glass-card mt-8 p-5">
           <CopyBox label="MCP server URL (Streamable HTTP)" value={mcpUrl} />
         </div>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="glass-card p-5">
             <h3 className="font-display text-lg font-bold text-white">Claude, ChatGPT and other apps</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-400">
